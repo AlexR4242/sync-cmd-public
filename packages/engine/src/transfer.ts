@@ -116,8 +116,16 @@ export async function uploadSmallBlobsBatch(
     }
   };
 
+  if (batchSupport.get(deps.rest) === false) {
+    await pool(uniqueList, deps.parallelism, async (item) => {
+      await uploadBytes(deps, item.data);
+      recordDone(item);
+    });
+    return out;
+  }
+
   let pending: UniqueSmallBlob[] = [];
-  if (batchSupport.get(deps.rest) === false || totalUniqueBytes > BATCH_CHECK_MIN_BYTES) {
+  if (totalUniqueBytes > BATCH_CHECK_MIN_BYTES) {
     for (let i = 0; i < uniqueList.length; i += CHECK_BATCH_SIZE) {
       const slice = uniqueList.slice(i, i + CHECK_BATCH_SIZE);
       const check = await request(

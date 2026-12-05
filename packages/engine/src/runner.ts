@@ -715,6 +715,7 @@ export class SyncRunner {
       });
       await this.rememberMany(adoptSnap);
       await this.setBaseCacheMany(adoptCache);
+      this.emitProgress({ phase: 'download', done, total: downloads.length, bytesDone, bytesTotal, startedAt: cycleStartedAt });
     }
 
     for (const c of conflicts) {
@@ -747,14 +748,27 @@ export class SyncRunner {
     }
     if (curBundle.length > 0) smallBundles.push(curBundle);
 
+    const lateChanged: EntryState[] = [];
     await pool(smallBundles, this.cfg.parallelism, async (bundle) => {
       const blobs = await downloadSmallBlobsBatch(this.transfer, bundle.map((e) => e.hash!));
       const jid = await this.journal.begin({ kind: 'batch-write', count: bundle.length });
       await this.ensureParentsBatch(bundle.map((e) => e.path));
       const snapBatch: { entry: EntryState; stat: { size: number; mtime: number } | null }[] = [];
       const cacheBatch: [string, Uint8Array][] = [];
+      const bundleLate = new Set<string>();
       try {
         await pool(bundle, Math.max(2, this.cfg.parallelism), async (entry) => {
+          // Файл мог измениться локально, пока шло скачивание батчей — не затираем молча.
+          const prev = currentStats.get(entry.path);
+          const live = await this.ports.fs.stat(entry.path);
+          const modifiedDuringDownload = prev === undefined
+            ? live !== null
+            : live !== null && (live.kind !== prev.kind || live.size !== prev.size || live.mtime !== prev.mtime);
+          if (modifiedDuringDownload) {
+            bundleLate.add(entry.path);
+            lateChanged.push(entry);
+            return;
+          }
           const data = blobs.get(entry.hash!)!;
           this.suppress.expect(entry.path, entry.hash);
           await this.ports.fs.writeAtomic(entry.path, data, this.writeOpts(entry.path, entry.mtime));
@@ -770,6 +784,7 @@ export class SyncRunner {
       }
       await this.journal.complete(jid);
       for (const entry of bundle) {
+        if (bundleLate.has(entry.path)) continue;
         this.remoteApplied.add(entry.path);
         this.emitActivity('download', entry.path, { size: entry.size });
         done++;
@@ -780,6 +795,13 @@ export class SyncRunner {
         startedAt: cycleStartedAt, currentPath: bundle[bundle.length - 1]!.path,
       });
     });
+
+    for (const entry of lateChanged) {
+      await this.download(entry, uploads);
+      done++;
+      bytesDone += entry.size;
+      this.emitProgress({ phase: 'download', done, total: downloads.length, bytesDone, bytesTotal, startedAt: cycleStartedAt, currentPath: entry.path });
+    }
 
     await pool(largeFiles, this.cfg.parallelism, async (entry) => {
       await this.download(entry, uploads);
@@ -835,11 +857,11 @@ export class SyncRunner {
     this.suppress.expect(path, entry.hash);
     await this.ensureParent(path);
     await this.ports.fs.rename(fromPath, path);
+    const cached = await this.ports.state.baseCache.get(fromPath);
     await this.forgetPath(fromPath);
     const s = await this.ports.fs.stat(path);
     await this.remember(entry, s ? { size: s.size, mtime: s.mtime } : null);
-    const cached = await this.ports.state.baseCache.get(fromPath);
-    if (cached) { await this.ports.state.baseCache.set(path, cached); await this.ports.state.baseCache.delete(fromPath); }
+    if (cached) await this.ports.state.baseCache.set(path, cached);
     await this.journal.complete(id);
     this.remoteApplied.add(fromPath);
     this.remoteApplied.add(path);
@@ -1071,10 +1093,22 @@ export class SyncRunner {
 
     let allOk = true;
     const smallLimit = Math.min(this.cfg.chunkSize, BATCH_MAX_ITEM_BYTES);
+    const pushMaxBytes = this.cfg.parallelism <= 2 ? 8 * 1024 * 1024 : 24 * 1024 * 1024;
     const ioParallelism = Math.max(4, this.cfg.parallelism * 2);
 
-    for (let start = 0; start < allowed.length; start += PUSH_CHECKPOINT_OPS) {
-      const chunk = allowed.slice(start, start + PUSH_CHECKPOINT_OPS);
+    for (let start = 0; start < allowed.length; ) {
+      let end = start;
+      let estBytes = 0;
+      while (end < allowed.length && end - start < PUSH_CHECKPOINT_OPS) {
+        const u = allowed[end]!;
+        const sz = u.op.op !== 'delete' && u.op.kind === 'file' ? (u.bytes?.length ?? u.stat?.size ?? 0) : 0;
+        const smallEst = sz <= smallLimit ? sz : 0;
+        if (end > start && estBytes + smallEst > pushMaxBytes) break;
+        estBytes += smallEst;
+        end++;
+      }
+      const chunk = allowed.slice(start, end);
+      start = end;
       const ready = new Array<PendingUpload | null>(chunk.length).fill(null);
       const smallCandidates: { idx: number; u: PendingUpload }[] = [];
       const largeCandidates: { idx: number; u: PendingUpload; bytes?: Uint8Array }[] = [];
@@ -1222,8 +1256,14 @@ export class SyncRunner {
       }
 
       await this.journal.complete(jid);
-      // Чекпоинт прогресса: если все операции чанка легли подряд сразу за lastSeq — двигаем и сохраняем lastSeq.
-      const contiguous = seqs.length > 0 && seqs[0] === this.lastSeq + 1 && seqs[seqs.length - 1] === body.headSeq && seqs.length === body.headSeq - this.lastSeq;
+      // Чекпоинт прогресса: ordered отсортирован по имени пути, поэтому сравниваем min..max seq (не первый/последний элемент).
+      let minSeq = Infinity;
+      let maxSeq = -1;
+      for (const s of seqs) {
+        if (s < minSeq) minSeq = s;
+        if (s > maxSeq) maxSeq = s;
+      }
+      const contiguous = seqs.length > 0 && minSeq === this.lastSeq + 1 && maxSeq === body.headSeq && seqs.length === body.headSeq - this.lastSeq;
       if (contiguous && batchOk && this.deferredPaths.size === 0) {
         this.lastSeq = body.headSeq;
         await this.ports.state.settings.set('lastSeq', this.lastSeq);

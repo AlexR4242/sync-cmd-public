@@ -22,6 +22,9 @@ import { assertVaultRole, getVaultRole } from '../rbac.js';
 import type { ChunkStore } from '../storage/chunkStore.js';
 
 const PAIRING_TTL = 10 * 60 * 1000;
+const DEVICE_PAIRING_LIMIT = 5;
+const DEVICE_PAIRING_WINDOW_MS = 10 * 60 * 1000;
+const DEVICE_PAIRING_MAP_CAP = 1000;
 
 /** Полное удаление хранилища: сначала куски с диска, потом строки в базе (и публикации) одной транзакцией. */
 export async function deleteVault(db: Kysely<Schema>, store: ChunkStore, vaultId: string): Promise<VaultDeleteRes> {
@@ -98,6 +101,28 @@ export async function loadVault(db: Kysely<Schema>, id: string): Promise<VaultIn
 export const vaultRoutes: FastifyPluginAsync<{ ctx: AppContext }> = async (app, { ctx }) => {
   const session = requireSession(ctx);
   const either = requireSessionOrDevice(ctx);
+  const devicePairingHits = new Map<string, number[]>();
+
+  const consumeDevicePairingQuota = (deviceId: string, now: number): number => {
+    const cutoff = now - DEVICE_PAIRING_WINDOW_MS;
+    if (devicePairingHits.size >= DEVICE_PAIRING_MAP_CAP && !devicePairingHits.has(deviceId)) {
+      for (const [k, stamps] of devicePairingHits) {
+        if (!stamps.some((t) => t > cutoff)) devicePairingHits.delete(k);
+      }
+      if (devicePairingHits.size >= DEVICE_PAIRING_MAP_CAP) {
+        const oldest = devicePairingHits.keys().next().value;
+        if (oldest !== undefined) devicePairingHits.delete(oldest);
+      }
+    }
+    const recent = (devicePairingHits.get(deviceId) ?? []).filter((t) => t > cutoff);
+    if (recent.length >= DEVICE_PAIRING_LIMIT) {
+      devicePairingHits.set(deviceId, recent);
+      return Math.max(1000, recent[0]! + DEVICE_PAIRING_WINDOW_MS - now);
+    }
+    recent.push(now);
+    devicePairingHits.set(deviceId, recent);
+    return 0;
+  };
 
   app.get('/v1/vaults', { preHandler: session }, async (req) => {
     const uid = req.user!.id;
@@ -168,19 +193,54 @@ export const vaultRoutes: FastifyPluginAsync<{ ctx: AppContext }> = async (app, 
     return res;
   });
 
-  app.post<{ Params: { v: string } }>('/v1/vaults/:v/pairing', { preHandler: session }, async (req, reply) => {
-    const userRole = await assertVaultRole(ctx, req.user!.id, req.params.v, 'read');
+  app.post<{ Params: { v: string } }>('/v1/vaults/:v/pairing', { preHandler: either }, async (req, reply) => {
     const body = CreatePairingReqSchema.parse(req.body ?? {});
-    const role: 'write' | 'read' = body?.role ?? (userRole === 'read' ? 'read' : 'write');
-    if (userRole === 'read' && role !== 'read') {
-      throw new AppError(403, 'forbidden', 'read member can only create read-only pairing codes');
+    const v = req.params.v;
+    let userId: string | null;
+    let role: 'write' | 'read';
+    let actor: string;
+
+    if (req.user) {
+      const userRole = await assertVaultRole(ctx, req.user.id, v, 'read');
+      role = body?.role ?? (userRole === 'read' ? 'read' : 'write');
+      if (userRole === 'read' && role !== 'read') {
+        throw new AppError(403, 'forbidden', 'read member can only create read-only pairing codes');
+      }
+      userId = req.user.id;
+      actor = req.user.login;
+    } else {
+      const dev = req.device!;
+      if (dev.role !== 'write') {
+        throw new AppError(403, 'read-only', 'read-only device cannot create pairing codes');
+      }
+      const wait = consumeDevicePairingQuota(dev.id, ctx.now());
+      if (wait > 0) {
+        reply.header('retry-after', String(Math.ceil(wait / 1000)));
+        throw new AppError(429, 'too-many-attempts', `retry in ${Math.ceil(wait / 1000)} s`);
+      }
+      const parentDev = await ctx.db
+        .selectFrom('devices')
+        .select(['name', 'user_id'])
+        .where('id', '=', dev.id)
+        .executeTakeFirstOrThrow();
+      userId = parentDev.user_id;
+      if (userId !== null) {
+        const cur = await getVaultRole(ctx.db, userId, v);
+        if (!cur.exists || !cur.role || cur.role === 'read') {
+          throw new AppError(403, 'forbidden', 'vault owner role no longer permits creating pairing codes');
+        }
+      }
+      role = body?.role ?? 'write';
+      actor = `device:${parentDev.name}`;
     }
+
     const code = newPairingCode();
     const expiresAt = ctx.now() + PAIRING_TTL;
     await ctx.db
       .insertInto('pairing_codes')
-      .values({ code_hash: tokenHash(code), vault_id: req.params.v, user_id: req.user!.id, role, expires_at: expiresAt, used_at: null })
+      .values({ code_hash: tokenHash(code), vault_id: v, user_id: userId, role, expires_at: expiresAt, used_at: null })
       .execute();
+    await recordAudit(ctx.db, ctx.now(), { event: 'pairing_created', actor, ip: req.ip, vaultId: v, detail: role });
     reply.code(201);
     const res: PairingRes = { code, expiresAt };
     return res;

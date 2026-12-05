@@ -386,6 +386,7 @@ export const AuditEventSchema = z.enum([
   'vault_created',
   'vault_deleted',
   'device_paired',
+  'pairing_created',
   'device_revoked',
   'publish_created',
   'publish_rotated',

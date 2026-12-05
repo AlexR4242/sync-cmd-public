@@ -166,6 +166,11 @@ export class SyncCenterModal extends Modal {
       this.plugin.openTrash();
     });
 
+    this.makeActionButton(grid, 'qr-code', pt(loc, 'hub.btnAddDevice'), false, () => {
+      this.close();
+      this.plugin.openAddDevice();
+    });
+
     this.makeActionButton(grid, 'external-link', pt(loc, 'btn.openPanel'), false, () => {
       window.open(s.serverUrl, '_blank');
     });

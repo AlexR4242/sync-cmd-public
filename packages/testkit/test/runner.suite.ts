@@ -376,5 +376,29 @@ describe('сбои и восстановление', () => {
     expect((await serverPaths('oplog')).filter((p) => p.startsWith('n/'))).toHaveLength(350);
     await checkAll();
   });
+
+  it('чекпоинт продвигает lastSeq даже при неалфавитном порядке и защищает правку во время скачивания', async () => {
+    w = await mk([{ name: 'A', platform: 'windows' }, { name: 'B', platform: 'android' }]);
+    const devA = w.device('A');
+    const devB = w.device('B');
+    for (let i = 0; i < 4; i++) devA.write(`z-${i}.md`, `remote-${i}`);
+    await syncAll('A');
+
+    // Во время batch-get загрузки на B пользователь редактирует z-2.md прямо перед записью.
+    let edited = false;
+    devB.faults.onBefore = (req) => {
+      if (!edited && req.path.endsWith('/blobs/batch-get')) {
+        edited = true;
+        devB.fs.userWrite('z-2.md', 'local concurrent edit', 1_700_000_999_000);
+      }
+    };
+    await devB.runner.runOnce();
+    devB.faults.onBefore = undefined;
+    expect(edited).toBe(true);
+    // z-2.md не затёрся молча: создана conflict-копия с локальной правкой.
+    expect(devB.conflicts.some((c) => c.path === 'z-2.md')).toBe(true);
+    await syncAll('B', 'A');
+    await checkAll();
+  });
 });
 }

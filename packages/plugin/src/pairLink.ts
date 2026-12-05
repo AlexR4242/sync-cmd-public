@@ -65,6 +65,22 @@ export function isValidPairCode(raw: string): boolean {
   return CODE_RE.test(normalizePairCode(raw));
 }
 
+/** Форматирует 8-значный код подключения в удобный вид XXXX-XXXX. */
+export function formatPairCode(raw: string): string {
+  const clean = normalizePairCode(raw);
+  return clean.length === 8 ? `${clean.slice(0, 4)}-${clean.slice(4)}` : clean;
+}
+
+/** Кодирует SVG-ответ сервера в безопасный data URL для <img> (без innerHTML). */
+export function svgToDataUrl(svg: string): string | null {
+  const trimmed = svg.trim();
+  if (!trimmed.startsWith('<svg') && !trimmed.startsWith('<?xml')) return null;
+  const bytes = new TextEncoder().encode(trimmed);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]!);
+  return `data:image/svg+xml;base64,${btoa(bin)}`;
+}
+
 /** Распознаёт вставленную целиком obsidian://-ссылку или URL страницы /connect с кодом. */
 export function parsePairingInput(raw: string): PairLink | null {
   const trimmed = raw.trim();

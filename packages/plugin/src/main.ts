@@ -30,6 +30,7 @@ import { classifyConfigPaths } from './settingsSync/configReload.js';
 import { SettingsSync } from './settingsSync/controller.js';
 import { ConfigReloader, ObsidianSettingsApp, VaultIntentStore, obsidianInternals } from './settingsSync/obsidianApp.js';
 import { ActivityModal } from './ui/activityModal.js';
+import { AddDeviceModal } from './ui/addDeviceModal.js';
 import { ConflictModal } from './ui/conflictModal.js';
 import { HistoryModal, type HistoryDeps } from './ui/historyModal.js';
 import { InitialLinkModal } from './ui/initialLinkModal.js';
@@ -159,6 +160,15 @@ export default class SyncCmdPlugin extends Plugin {
       id: 'pair',
       name: resolvePluginLocale(loc) === 'en' ? 'Connect device' : 'Подключить устройство',
       callback: () => this.openPairing(),
+    });
+    this.addCommand({
+      id: 'add-device',
+      name: pt(loc, 'cmd.addDevice'),
+      checkCallback: (checking) => {
+        if (!isPaired(this.settings)) return false;
+        if (!checking) this.openAddDevice();
+        return true;
+      },
     });
     // QR и кнопка «Открыть в Obsidian» в панели: obsidian://sync-cmd?server=…&code=… (спека публичного релиза 4.4).
     this.registerObsidianProtocolHandler(PAIR_LINK_ACTION, (params) => this.openPairLink(params));
@@ -724,13 +734,22 @@ export default class SyncCmdPlugin extends Plugin {
     this.openPairing(undefined, link);
   }
 
+  openAddDevice(): void {
+    const loc = this.settings.locale;
+    if (!isPaired(this.settings)) {
+      new Notice(pt(loc, 'notice.needPairingForSync'));
+      return;
+    }
+    new AddDeviceModal(this.app, this).open();
+  }
+
   openPairing(onDone?: () => void, link?: PairLink): void {
     const loc = this.settings.locale;
     const defaults = { serverUrl: link?.server ?? this.settings.serverUrl, deviceName: this.settings.deviceName, code: link?.code, fromLink: link !== undefined };
-    new PairingModal(this.app, defaults, async (res: PairRes, serverUrl, deviceName) => {
+    new PairingModal(this.app, defaults, async (res: PairRes, serverUrl, deviceName, preDerivedKeys?: VaultKeys) => {
       let e2eeKeys: StoredKeys | null = null;
       if (res.vault.e2ee) {
-        const keys = await new Promise<VaultKeys | null>((resolve) => new PassphraseModal(this.app, res.vault, resolve, loc).open());
+        const keys = preDerivedKeys ?? await new Promise<VaultKeys | null>((resolve) => new PassphraseModal(this.app, res.vault, resolve, loc).open());
         if (!keys) { new Notice(pt(this.settings.locale, 'notice.needPassphrase')); return; }
         e2eeKeys = { hmacKey: toB64(keys.hmacKey), encKey: toB64(keys.encKey), pathKey: toB64(keys.pathKey) };
       }

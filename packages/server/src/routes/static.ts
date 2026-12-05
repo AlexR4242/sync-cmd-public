@@ -4,7 +4,8 @@ import fastifyStatic from '@fastify/static';
 import { connectPageUrl } from '@sync-cmd/protocol';
 import type { FastifyPluginAsync } from 'fastify';
 import QRCode from 'qrcode';
-import { requireSession, type AppContext } from '../app.js';
+import { requireSessionOrDevice, type AppContext } from '../app.js';
+import { AppError } from '../auth.js';
 import { assertVaultRole } from '../rbac.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -22,8 +23,12 @@ export const staticRoutes: FastifyPluginAsync<{ ctx: AppContext }> = async (app,
   // Страница подключения по QR (спека публичного релиза 4.4): без входа в панель, код — после «#».
   app.get('/connect', async (_req, reply) => reply.sendFile('connect/index.html'));
 
-  app.get<{ Params: { v: string; code: string } }>('/v1/vaults/:v/pairing/:code/qr.svg', { preHandler: requireSession(ctx) }, async (req, reply) => {
-    await assertVaultRole(ctx, req.user!.id, req.params.v, 'read');
+  app.get<{ Params: { v: string; code: string } }>('/v1/vaults/:v/pairing/:code/qr.svg', { preHandler: requireSessionOrDevice(ctx, 'read') }, async (req, reply) => {
+    if (req.user) {
+      await assertVaultRole(ctx, req.user.id, req.params.v, 'read');
+    } else if (req.device?.role !== 'write') {
+      throw new AppError(403, 'read-only', 'read-only device cannot fetch pairing QR');
+    }
     const { domain } = await ctx.setup.settings();
     const payload = connectPageUrl(qrOrigin(domain, req.headers, req.protocol), req.params.code);
     const svg = await QRCode.toString(payload, { type: 'svg', margin: 1, width: 240 });

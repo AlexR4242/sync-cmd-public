@@ -2,7 +2,7 @@ import { LoginReqSchema, PasswordChangeReqSchema, type LoginRes, type MeRes } fr
 import type { FastifyPluginAsync } from 'fastify';
 import { requireSession, type AppContext } from '../app.js';
 import { recordAudit } from '../audit.js';
-import { AppError, hashPassword, newToken, tokenHash, verifyPassword } from '../auth.js';
+import { AppError, bearer, hashPassword, newToken, tokenHash, verifyPassword } from '../auth.js';
 
 const SESSION_TTL = 7 * 24 * 3600 * 1000;
 
@@ -62,6 +62,14 @@ export const authRoutes: FastifyPluginAsync<{ ctx: AppContext }> = async (app, {
     login: req.user!.login,
     isAdmin: req.user!.isAdmin,
   }));
+
+  /** Завершить текущую сессию (используется и при одноразовом входе из плагина). */
+  app.post('/v1/auth/logout', { preHandler: requireSession(ctx) }, async (req, reply) => {
+    const token = bearer(req.headers.authorization);
+    if (token) await ctx.db.deleteFrom('sessions').where('token_hash', '=', tokenHash(token)).execute();
+    reply.code(204);
+    return null;
+  });
 
   /** Завершить все открытые сессии панели (включая текущую). */
   app.post('/v1/auth/logout-all', { preHandler: requireSession(ctx) }, async (req, reply) => {

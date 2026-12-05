@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isValidPairCode, normalizePairCode, normalizeServerInput, parsePairLink, parsePairingInput } from '../src/pairLink.js';
+import { formatPairCode, isValidPairCode, normalizePairCode, normalizeServerInput, parsePairLink, parsePairingInput, svgToDataUrl } from '../src/pairLink.js';
 import { fetchServerVersion } from '../src/serverVersion.js';
 
 describe('parsePairLink', () => {
@@ -61,5 +61,16 @@ describe('normalizeServerInput / parsePairingInput', () => {
       code: 'ABCD2345',
     });
     expect(parsePairingInput('https://sync.example.ru')).toBeNull();
+  });
+
+  it('форматирует код подключения и безопасно кодирует SVG в data URL', () => {
+    expect(formatPairCode('abcd2345')).toBe('ABCD-2345');
+    expect(formatPairCode('ABCD-2345')).toBe('ABCD-2345');
+
+    const url = svgToDataUrl('<svg xmlns="http://www.w3.org/2000/svg" width="10"><rect/></svg>');
+    expect(url).toMatch(/^data:image\/svg\+xml;base64,/);
+    const decoded = Buffer.from(url!.split(',')[1]!, 'base64').toString('utf8');
+    expect(decoded).toContain('<svg');
+    expect(svgToDataUrl('<script>alert(1)</script>')).toBeNull();
   });
 });

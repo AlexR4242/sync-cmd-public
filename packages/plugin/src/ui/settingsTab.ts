@@ -318,6 +318,7 @@ export class SyncCmdSettingTab extends PluginSettingTab {
     );
     new ButtonComponent(actions).setButtonText(pt(loc, 'btn.trash')).onClick(() => this.plugin.openTrash());
     new ButtonComponent(actions).setButtonText(pt(loc, 'btn.activity')).onClick(() => this.plugin.openActivity());
+    new ButtonComponent(actions).setButtonText(pt(loc, 'btn.addDevice')).onClick(() => this.plugin.openAddDevice());
     if (s.serverUrl) {
       new ButtonComponent(actions).setButtonText(pt(loc, 'btn.openPanel')).onClick(() => { window.open(s.serverUrl, '_blank'); });
     }

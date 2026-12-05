@@ -17,6 +17,7 @@ function eventCategory(ev: AuditEvent): Exclude<FeedCategory, 'all'> {
     ev === 'vault_created' ||
     ev === 'vault_deleted' ||
     ev === 'device_paired' ||
+    ev === 'pairing_created' ||
     ev === 'device_revoked'
   )
     return 'vaults';

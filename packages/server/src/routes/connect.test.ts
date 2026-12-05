@@ -43,3 +43,82 @@ describe('список хранилищ', () => {
     await w.close();
   });
 });
+
+describe('выпуск кода с устройства и одиночный /auth/logout', () => {
+  it('POST /v1/auth/logout закрывает только текущую сессию, не затрагивая остальные', async () => {
+    const w = await testWorld();
+    try {
+      const login2 = await w.app.inject({ method: 'POST', url: '/v1/auth/login', headers: H, payload: { login: 'admin', password: 'secret' } });
+      const s2 = { ...H, authorization: `Bearer ${login2.json().sessionToken as string}` };
+
+      const out = await w.app.inject({ method: 'POST', url: '/v1/auth/logout', headers: s2 });
+      expect(out.statusCode).toBe(204);
+      expect((await w.app.inject({ method: 'GET', url: '/v1/auth/me', headers: s2 })).statusCode).toBe(401);
+      expect((await w.app.inject({ method: 'GET', url: '/v1/auth/me', headers: w.session })).statusCode).toBe(200);
+    } finally {
+      await w.close();
+    }
+  });
+
+  it('write-устройство выпускает код и QR, read-устройство получает 403, срабатывает rate-limit и аудит', async () => {
+    const w = await testWorld();
+    try {
+      const pc = await w.pairDevice('Ноутбук', 'windows');
+      const otherVault = await w.createVault('Second');
+
+      // Выпуск кода с write-устройства (role: read) и получение QR
+      const p1 = await w.app.inject({ method: 'POST', url: `/v1/vaults/${w.vaultId}/pairing`, headers: pc.headers, payload: { role: 'read' } });
+      expect(p1.statusCode).toBe(201);
+      const code1 = p1.json().code as string;
+
+      const qr = await w.app.inject({ method: 'GET', url: `/v1/vaults/${w.vaultId}/pairing/${code1}/qr.svg`, headers: pc.headers });
+      expect(qr.statusCode).toBe(200);
+      expect(qr.headers['content-type']).toContain('image/svg+xml');
+      expect(qr.body).toContain('<svg');
+
+      // Новое устройство привязывается по коду, выданному с устройства, с ролью read
+      const pairedRead = await w.app.inject({
+        method: 'POST',
+        url: '/v1/pair',
+        headers: H,
+        payload: { code: code1, deviceName: 'ReaderPhone', platform: 'android' },
+      });
+      expect(pairedRead.statusCode).toBe(201);
+      expect(pairedRead.json().vault.role).toBe('read');
+      const readHeaders = { ...H, authorization: `Bearer ${pairedRead.json().deviceToken as string}` };
+
+      // read-устройство не может выпускать коды и запрашивать QR
+      expect((await w.app.inject({ method: 'POST', url: `/v1/vaults/${w.vaultId}/pairing`, headers: readHeaders, payload: {} })).statusCode).toBe(403);
+      expect((await w.app.inject({ method: 'GET', url: `/v1/vaults/${w.vaultId}/pairing/${code1}/qr.svg`, headers: readHeaders })).statusCode).toBe(403);
+
+      // Устройство чужого хранилища не может выпустить код для чужого vault
+      const otherDevHeaders = { ...H, authorization: `Bearer ${otherVault.token}` };
+      expect((await w.app.inject({ method: 'POST', url: `/v1/vaults/${w.vaultId}/pairing`, headers: otherDevHeaders, payload: {} })).statusCode).toBe(403);
+
+      // Rate-limit: 1 уже выпущен, ещё 4 проходят, 6-й → 429
+      for (let i = 0; i < 4; i++) {
+        const ok = await w.app.inject({ method: 'POST', url: `/v1/vaults/${w.vaultId}/pairing`, headers: pc.headers, payload: {} });
+        expect(ok.statusCode).toBe(201);
+      }
+      const limited = await w.app.inject({ method: 'POST', url: `/v1/vaults/${w.vaultId}/pairing`, headers: pc.headers, payload: {} });
+      expect(limited.statusCode).toBe(429);
+      expect(limited.headers['retry-after']).toBeDefined();
+
+      // Через 10 минут квота сбрасывается
+      w.tick(10 * 60 * 1000 + 1);
+      expect((await w.app.inject({ method: 'POST', url: `/v1/vaults/${w.vaultId}/pairing`, headers: pc.headers, payload: {} })).statusCode).toBe(201);
+
+      // В журнале аудита есть pairing_created с актором device:Ноутбук (и read, и write)
+      const audit = await w.app.inject({ method: 'GET', url: '/v1/audit?limit=20', headers: w.session });
+      const pairingEvents = (audit.json().entries as { event: string; actor: string; detail: string | null }[]).filter((e) => e.event === 'pairing_created');
+      expect(pairingEvents.some((e) => e.actor === 'device:Ноутбук' && e.detail === 'read')).toBe(true);
+      expect(pairingEvents.some((e) => e.actor === 'device:Ноутбук' && e.detail === 'write')).toBe(true);
+
+      // Отозванное устройство получает 401
+      await w.app.inject({ method: 'DELETE', url: `/v1/vaults/${w.vaultId}/devices/${pc.deviceId}`, headers: w.session });
+      expect((await w.app.inject({ method: 'POST', url: `/v1/vaults/${w.vaultId}/pairing`, headers: pc.headers, payload: {} })).statusCode).toBe(401);
+    } finally {
+      await w.close();
+    }
+  });
+});

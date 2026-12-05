@@ -36,7 +36,10 @@ const fmtEta = (sec: number, locale?: PluginLocale): string => {
 /** Форматирует текущий прогресс цикла (файлы, МБ, скорость, ETA). */
 export function formatProgress(p: SyncProgress, now: number, locale?: PluginLocale): string {
   if (p.phase === 'pull') return pt(locale, 'progress.pull');
-  if (p.phase === 'scan') return pt(locale, 'progress.scan');
+  if (p.phase === 'scan') {
+    const count = p.total > 0 ? ` ${p.done}/${p.total}` : '';
+    return `${pt(locale, 'progress.scan')}${count}`;
+  }
   const verb = p.phase === 'download' ? pt(locale, 'progress.download') : pt(locale, 'progress.upload');
   const count = p.total > 0 ? ` ${p.done}/${p.total}` : '';
   if (p.bytesTotal <= 0) return `${verb}${count}`;

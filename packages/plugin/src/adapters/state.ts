@@ -14,6 +14,12 @@ class IdbKV<V> implements KV<V> {
   constructor(private readonly db: IDBPDatabase<SyncCmdDb>, private readonly store: StoreName) {}
   async get(k: string): Promise<V | undefined> { return (await this.db.get(this.store, k)) as V | undefined; }
   async set(k: string, v: V): Promise<void> { await this.db.put(this.store, v as never, k); }
+  async setMany(entries: [string, V][]): Promise<void> {
+    if (entries.length === 0) return;
+    const tx = this.db.transaction(this.store, 'readwrite');
+    for (const [k, v] of entries) void tx.store.put(v as never, k);
+    await tx.done;
+  }
   async delete(k: string): Promise<void> { await this.db.delete(this.store, k); }
   async *entries(): AsyncIterable<[string, V]> {
     const tx = this.db.transaction(this.store);

@@ -3,6 +3,8 @@
  * Один цикл в один момент времени; события во время цикла ставят флаг dirty.
  */
 import {
+  BATCH_MAX_ITEM_BYTES,
+  BATCH_TARGET_BYTES,
   conflictName,
   isJsonPath,
   isTextPath,
@@ -28,7 +30,7 @@ import type { StateExport } from './stateBackup.js';
 import type { Rules } from './rules.js';
 import { Backoff, Debouncer } from './scheduler.js';
 import { SuppressRegistry } from './suppress.js';
-import { downloadBlob, uploadBytes, type TransferDeps } from './transfer.js';
+import { downloadBlob, downloadSmallBlobsBatch, isSmallBatchSize, pool, uploadBytes, uploadSmallBlobsBatch, type TransferDeps } from './transfer.js';
 import type { Action, LiveRole, EngineConfig, LocalStat, PathEntry, SyncActivityAction, SyncActivityEvent, SyncProgress, SyncStatus } from './types.js';
 
 export interface RunnerPorts {
@@ -70,6 +72,9 @@ type TriggerReason = 'fs' | 'event' | 'timer' | 'resume' | 'manual' | 'backoff';
 
 /** Разрешение mtime на некоторых ФС (FAT, часть Android) — 2 с. */
 const RACY_WINDOW_MS = 3000;
+const PUSH_CHECKPOINT_OPS = 250;
+const DOWNLOAD_BATCH_MAX_ITEMS = 128;
+const PROGRESS_THROTTLE_MS = 50;
 
 /** Что уедет на сервер в этом цикле. */
 interface PendingUpload {
@@ -119,6 +124,8 @@ export class SyncRunner {
   private unsubscribeWatch: (() => void) | null = null;
   private rescanTimer: ReturnType<typeof setInterval> | null = null;
   private backoffTimer: ReturnType<typeof setTimeout> | null = null;
+  private lastProgressAt = 0;
+  private dirChain: Promise<void> = Promise.resolve();
   private readonly st: SyncStatus = { state: 'idle', lastSyncAt: null, pending: 0, waitingWifi: 0, lastError: null, conflicts: 0, progress: null };
 
   constructor(
@@ -244,7 +251,7 @@ export class SyncRunner {
         else { await this.remember(e, null); await this.ports.state.baseCache.delete(e.path); }
       }
       this.setProgress({ phase: 'scan', done: 0, total: 0, bytesDone: 0, bytesTotal: 0, startedAt: cycleStartedAt });
-      const local = await this.scan(remote);
+      const local = await this.scan(remote, cycleStartedAt);
       for (const [p, e] of this.pendingRemote) if (!remote.has(p)) remote.set(p, e);
       for (const [p, e] of this.leftover) if (!remote.has(p)) remote.set(p, e);
       this.leftover.clear();
@@ -320,8 +327,16 @@ export class SyncRunner {
   }
 
   private setProgress(progress: SyncProgress): void {
+    this.emitProgress(progress, true);
+  }
+
+  private emitProgress(progress: SyncProgress, force = false): void {
     this.st.progress = progress;
-    this.hooks.onStatus(this.status());
+    const now = this.ports.clock.now();
+    if (force || progress.done === 0 || (progress.total > 0 && progress.done >= progress.total) || now - this.lastProgressAt >= PROGRESS_THROTTLE_MS) {
+      this.lastProgressAt = now;
+      this.hooks.onStatus(this.status());
+    }
   }
 
   private emitActivity(action: SyncActivityAction, path: string, extra?: { size?: number; detail?: string }): void {
@@ -399,7 +414,7 @@ export class SyncRunner {
 
   // --- SCAN -------------------------------------------------------------------------
 
-  private async scan(remote: Map<string, EntryState>): Promise<Map<string, LocalStat | undefined>> {
+  private async scan(remote: Map<string, EntryState>, cycleStartedAt: number): Promise<Map<string, LocalStat | undefined>> {
     if (!this.ports.fs.capabilities.caseSensitive) await this.foldRemoteCase(remote);
     const local = new Map<string, LocalStat | undefined>();
     const full = this.needFullScan;
@@ -407,9 +422,11 @@ export class SyncRunner {
     this.dirtyPaths.clear();
     this.selfDirty.clear();
     this.needFullScan = false;
+    const ioParallelism = Math.max(4, this.cfg.parallelism * 2);
 
     if (full) {
       const seen = new Set<string>();
+      const toHash: string[] = [];
       for await (const e of this.ports.fs.list()) {
         const path = normalizePath(e.path);
         if (this.rules.isExcluded(path, e.kind)) continue;
@@ -421,7 +438,17 @@ export class SyncRunner {
         }
         if (this.rules.exceedsSize(e.size)) { this.unsyncable.add(path); continue; }
         if (base && base.materialized && base.kind === 'file' && base.localMtime === e.mtime && base.localSize === e.size && !dirty.has(path) && !this.isRacy(base)) continue;
-        local.set(path, await this.statAndHash(path));
+        toHash.push(path);
+      }
+      if (toHash.length > 0) {
+        let scanDone = 0;
+        const scanTotal = toHash.length;
+        this.emitProgress({ phase: 'scan', done: 0, total: scanTotal, bytesDone: 0, bytesTotal: 0, startedAt: cycleStartedAt }, true);
+        await pool(toHash, ioParallelism, async (path) => {
+          local.set(path, await this.statAndHash(path));
+          scanDone++;
+          this.emitProgress({ phase: 'scan', done: scanDone, total: scanTotal, bytesDone: 0, bytesTotal: 0, startedAt: cycleStartedAt });
+        });
       }
       // Исключённое после синхронизации лежит на месте, просто больше не видно движку: это не удаление.
       for (const [path, base] of this.snapshot) if (base.materialized && !seen.has(path) && !this.rules.isExcluded(path, base.kind)) local.set(path, undefined);
@@ -433,12 +460,16 @@ export class SyncRunner {
         // Папка появилась/переехала — её дети тоже новые; папка исчезла — дети из снимка пропали.
         if (st?.kind === 'dir') {
           const seen = new Set<string>();
+          const childToHash: string[] = [];
           for await (const e of this.ports.fs.list()) {
             const child = normalizePath(e.path);
             if (!child.startsWith(`${path}/`) || this.rules.isExcluded(child, e.kind)) continue;
             seen.add(child);
-            if (!local.has(child)) local.set(child, await this.statAndHash(child));
+            if (!local.has(child)) childToHash.push(child);
           }
+          await pool(childToHash, ioParallelism, async (child) => {
+            if (!local.has(child)) local.set(child, await this.statAndHash(child));
+          });
           // Папка могла быть переименована и тут же создана заново (в неё приехал файл): дети из снимка, которых больше нет, — пропали.
           for (const [p, base] of this.snapshot) if (p.startsWith(`${path}/`) && base.materialized && !seen.has(p) && !local.has(p) && !this.rules.isExcluded(p, base.kind)) local.set(p, undefined);
         } else if (!st) {
@@ -447,10 +478,14 @@ export class SyncRunner {
       }
     }
     // Пути, изменённые на сервере, проверяем на диске всегда — «хеш перед перезаписью».
+    const remoteToHash: string[] = [];
     for (const [path, e] of remote) {
       if (this.rules.isExcluded(path, e.kind)) continue;
-      if (!local.has(path)) local.set(path, await this.statAndHash(path));
+      if (!local.has(path)) remoteToHash.push(path);
     }
+    await pool(remoteToHash, ioParallelism, async (path) => {
+      local.set(path, await this.statAndHash(path));
+    });
     if (!this.ports.fs.capabilities.caseSensitive) await this.canonicalizeCase(local, remote);
     return local;
   }
@@ -580,19 +615,180 @@ export class SyncRunner {
 
     // Сначала заметки, потом вложения по возрастанию размера (спека 7): vault читаем через секунды.
     downloads.sort((x, y) => Number(isTextPath(y.path)) - Number(isTextPath(x.path)) || x.entry.size - y.entry.size);
-    if (downloads.length > 0) {
-      const bytesTotal = downloads.reduce((sum, d) => sum + (d.entry.kind === 'file' ? d.entry.size : 0), 0);
-      let done = 0;
-      let bytesDone = 0;
-      for (const d of downloads) {
-        this.setProgress({ phase: 'download', done, total: downloads.length, bytesDone, bytesTotal, startedAt: cycleStartedAt, currentPath: d.path });
-        await this.download(d.entry, uploads);
-        done++;
-        if (d.entry.kind === 'file') bytesDone += d.entry.size;
-      }
-      this.setProgress({ phase: 'download', done, total: downloads.length, bytesDone, bytesTotal, startedAt: cycleStartedAt });
+    if (downloads.length === 1) {
+      const d = downloads[0]!;
+      const bytesTotal = d.entry.kind === 'file' ? d.entry.size : 0;
+      this.setProgress({ phase: 'download', done: 0, total: 1, bytesDone: 0, bytesTotal, startedAt: cycleStartedAt, currentPath: d.path });
+      await this.download(d.entry, uploads);
+      this.setProgress({ phase: 'download', done: 1, total: 1, bytesDone: bytesTotal, bytesTotal, startedAt: cycleStartedAt });
+    } else if (downloads.length > 1) {
+      await this.applyDownloadsBatch(downloads, uploads, cycleStartedAt);
     }
     return uploads;
+  }
+
+  private async applyDownloadsBatch(
+    downloads: Extract<Action, { type: 'download' }>[],
+    uploads: PendingUpload[],
+    cycleStartedAt: number,
+  ): Promise<void> {
+    const bytesTotal = downloads.reduce((sum, d) => sum + (d.entry.kind === 'file' ? d.entry.size : 0), 0);
+    let done = 0;
+    let bytesDone = 0;
+    this.setProgress({ phase: 'download', done: 0, total: downloads.length, bytesDone: 0, bytesTotal, startedAt: cycleStartedAt });
+
+    const dirDownloads: EntryState[] = [];
+    const fileDownloads: EntryState[] = [];
+    for (const d of downloads) {
+      if (d.entry.kind === 'dir') dirDownloads.push(d.entry);
+      else fileDownloads.push(d.entry);
+    }
+
+    dirDownloads.sort((a, b) => a.path.split('/').length - b.path.split('/').length);
+    for (const dir of dirDownloads) {
+      await this.download(dir, uploads);
+      done++;
+      this.emitProgress({ phase: 'download', done, total: downloads.length, bytesDone, bytesTotal, startedAt: cycleStartedAt, currentPath: dir.path });
+    }
+
+    const unmaterialized: { entry: EntryState; stat: { size: number; mtime: number } | null; materialized: boolean }[] = [];
+    const candidates: EntryState[] = [];
+    for (const entry of fileDownloads) {
+      if (!this.ports.fs.isValidPath(entry.path)) {
+        this.unsyncable.add(entry.path);
+        this.ports.log.warn('path not valid on this platform, skipped', { path: entry.path });
+        done++;
+        bytesDone += entry.size;
+        continue;
+      }
+      if (!this.binaryAllowed(entry.path)) {
+        this.deferredPaths.add(entry.path);
+        done++;
+        bytesDone += entry.size;
+        continue;
+      }
+      if (this.rules.exceedsSize(entry.size)) {
+        unmaterialized.push({ entry, stat: null, materialized: false });
+        done++;
+        bytesDone += entry.size;
+        continue;
+      }
+      candidates.push(entry);
+    }
+    if (unmaterialized.length > 0) await this.rememberMany(unmaterialized);
+
+    const currentStats = new Map<string, LocalStat | undefined>();
+    await pool(candidates, Math.max(4, this.cfg.parallelism * 2), async (entry) => {
+      currentStats.set(entry.path, await this.statAndHash(entry.path));
+    });
+
+    const adopts: EntryState[] = [];
+    const conflicts: Extract<Action, { type: 'conflict' }>[] = [];
+    const readyFiles: EntryState[] = [];
+    for (const entry of candidates) {
+      const current = currentStats.get(entry.path);
+      const base = this.snapshot.get(entry.path);
+      if (current && current.kind === 'file') {
+        if (current.hash === entry.hash) {
+          adopts.push(entry);
+          continue;
+        }
+        if (current.hash !== base?.hash) {
+          conflicts.push({ type: 'conflict', path: entry.path, local: current, remote: entry, base: base ?? null });
+          continue;
+        }
+      }
+      readyFiles.push(entry);
+    }
+
+    if (adopts.length > 0) {
+      const adoptSnap: { entry: EntryState; stat: { size: number; mtime: number } | null }[] = [];
+      const adoptCache: [string, Uint8Array][] = [];
+      await pool(adopts, Math.max(4, this.cfg.parallelism * 2), async (entry) => {
+        const s = await this.ports.fs.stat(entry.path);
+        adoptSnap.push({ entry, stat: s ? { size: s.size, mtime: s.mtime } : null });
+        if (s && isTextPath(entry.path) && s.size <= this.cfg.baseCacheMaxBytes) {
+          adoptCache.push([entry.path, await this.ports.fs.read(entry.path)]);
+        }
+        done++;
+        bytesDone += entry.size;
+      });
+      await this.rememberMany(adoptSnap);
+      await this.setBaseCacheMany(adoptCache);
+    }
+
+    for (const c of conflicts) {
+      await this.resolveConflict(c, uploads);
+      done++;
+      bytesDone += c.remote.size;
+      this.emitProgress({ phase: 'download', done, total: downloads.length, bytesDone, bytesTotal, startedAt: cycleStartedAt, currentPath: c.path });
+    }
+
+    const smallFiles: EntryState[] = [];
+    const largeFiles: EntryState[] = [];
+    for (const entry of readyFiles) {
+      if (entry.hash && isSmallBatchSize(entry.size, this.cfg.chunkSize)) smallFiles.push(entry);
+      else largeFiles.push(entry);
+    }
+
+    const targetBytes = this.cfg.parallelism <= 2 ? 2 * 1024 * 1024 : BATCH_TARGET_BYTES;
+    const smallBundles: EntryState[][] = [];
+    let curBundle: EntryState[] = [];
+    let curBytes = 8;
+    for (const entry of smallFiles) {
+      const wireEst = 36 + entry.size + 28;
+      if (curBundle.length > 0 && (curBundle.length >= DOWNLOAD_BATCH_MAX_ITEMS || curBytes + wireEst > targetBytes)) {
+        smallBundles.push(curBundle);
+        curBundle = [];
+        curBytes = 8;
+      }
+      curBundle.push(entry);
+      curBytes += wireEst;
+    }
+    if (curBundle.length > 0) smallBundles.push(curBundle);
+
+    await pool(smallBundles, this.cfg.parallelism, async (bundle) => {
+      const blobs = await downloadSmallBlobsBatch(this.transfer, bundle.map((e) => e.hash!));
+      const jid = await this.journal.begin({ kind: 'batch-write', count: bundle.length });
+      await this.ensureParentsBatch(bundle.map((e) => e.path));
+      const snapBatch: { entry: EntryState; stat: { size: number; mtime: number } | null }[] = [];
+      const cacheBatch: [string, Uint8Array][] = [];
+      try {
+        await pool(bundle, Math.max(2, this.cfg.parallelism), async (entry) => {
+          const data = blobs.get(entry.hash!)!;
+          this.suppress.expect(entry.path, entry.hash);
+          await this.ports.fs.writeAtomic(entry.path, data, this.writeOpts(entry.path, entry.mtime));
+          const s = await this.ports.fs.stat(entry.path);
+          snapBatch.push({ entry, stat: s ? { size: s.size, mtime: s.mtime } : null });
+          if (isTextPath(entry.path) && data.length <= this.cfg.baseCacheMaxBytes) {
+            cacheBatch.push([entry.path, data]);
+          }
+        });
+      } finally {
+        if (snapBatch.length > 0) await this.rememberMany(snapBatch);
+        if (cacheBatch.length > 0) await this.setBaseCacheMany(cacheBatch);
+      }
+      await this.journal.complete(jid);
+      for (const entry of bundle) {
+        this.remoteApplied.add(entry.path);
+        this.emitActivity('download', entry.path, { size: entry.size });
+        done++;
+        bytesDone += entry.size;
+      }
+      this.emitProgress({
+        phase: 'download', done, total: downloads.length, bytesDone, bytesTotal,
+        startedAt: cycleStartedAt, currentPath: bundle[bundle.length - 1]!.path,
+      });
+    });
+
+    await pool(largeFiles, this.cfg.parallelism, async (entry) => {
+      await this.download(entry, uploads);
+      done++;
+      bytesDone += entry.size;
+      this.emitProgress({ phase: 'download', done, total: downloads.length, bytesDone, bytesTotal, startedAt: cycleStartedAt, currentPath: entry.path });
+    });
+
+    this.setProgress({ phase: 'download', done, total: downloads.length, bytesDone, bytesTotal, startedAt: cycleStartedAt });
   }
 
   /**
@@ -853,11 +1049,12 @@ export class SyncRunner {
   /** @returns false, если хотя бы одна операция отвергнута по prevSeq (нужен повторный цикл) */
   private async push(uploads: PendingUpload[], cycleStartedAt: number): Promise<boolean> {
     if (uploads.length === 0) return true;
-    const ops: CommitOp[] = [];
-    const byPath = new Map<string, PendingUpload>();
+    const total = uploads.length;
     const bytesTotal = uploads.reduce((sum, u) => sum + (u.op.op !== 'delete' && u.op.kind === 'file' ? (u.stat?.size ?? 0) : 0), 0);
     let done = 0;
     let bytesDone = 0;
+
+    const allowed: PendingUpload[] = [];
     for (const u of uploads) {
       if (u.op.op !== 'delete' && u.op.kind === 'file' && !this.binaryAllowed(u.op.path)) {
         this.dirtyPaths.add(u.op.path);
@@ -865,52 +1062,176 @@ export class SyncRunner {
         done++;
         continue;
       }
-      this.setProgress({ phase: 'upload', done, total: uploads.length, bytesDone, bytesTotal, startedAt: cycleStartedAt, currentPath: u.op.path });
-      if (u.op.op !== 'delete' && u.op.kind === 'file') {
-        const bytes = u.bytes ?? (await this.readOrNull(u.op.path));
-        if (!bytes) { done++; continue; } // файл исчез между сканом и пушем — следующий цикл разберётся
-        const ref = await uploadBytes(this.transfer, bytes);
-        u.op = { ...u.op, hash: ref.hash, size: ref.size };
-        u.stat = { size: ref.size, mtime: u.op.mtime };
-        if (isTextPath(u.op.path) && bytes.length <= this.cfg.baseCacheMaxBytes) u.bytes = bytes;
-        bytesDone += ref.size;
-      }
-      ops.push(await this.encodeOp(u.op));
-      byPath.set(ops[ops.length - 1]!.path, u);
-      done++;
+      allowed.push(u);
     }
-    this.setProgress({ phase: 'upload', done, total: uploads.length, bytesDone, bytesTotal, startedAt: cycleStartedAt });
-    if (ops.length === 0) return true;
-
-    const jid = await this.journal.begin({ kind: 'commit', ops });
-    const res = await this.transfer.rest.request({ method: 'POST', path: `/vaults/${this.cfg.vaultId}/commit`, json: { baseSeq: this.lastSeq, ops } });
-    if (res.status !== 200 && res.status !== 409) this.expectOk(res.status, 'commit');
-    const body = res.json() as CommitRes;
-    for (const r of body.results) if ('server' in r && r.server) r.server = { ...r.server, path: await this.cipher.fromWire(r.server.path) };
+    if (allowed.length === 0) {
+      this.setProgress({ phase: 'upload', done, total, bytesDone, bytesTotal, startedAt: cycleStartedAt });
+      return true;
+    }
 
     let allOk = true;
-    const seqs: number[] = [];
-    // Коллизии — родители раньше детей: переименование папки уносит с собой файлы, и их
-    // собственные коллизии становятся неактуальными (afterRejected это проверяет по stat).
-    const plainPath = (r: { path: string }): string => byPath.get(r.path)?.op.path ?? r.path; // при E2EE r.path — шифротекст
-    const ordered = [...body.results].sort((a, b) => {
-      const ca = 'status' in a && a.status === 'collision' ? 0 : 1;
-      const cb = 'status' in b && b.status === 'collision' ? 0 : 1;
-      return ca - cb || plainPath(a).localeCompare(plainPath(b));
-    });
-    for (const r of ordered) {
-      const u = byPath.get(r.path)!;
-      if ('seq' in r) {
-        seqs.push(r.seq);
-        await this.afterCommitted(u, r.seq);
-      } else {
-        allOk = await this.afterRejected(u, r) && allOk;
+    const smallLimit = Math.min(this.cfg.chunkSize, BATCH_MAX_ITEM_BYTES);
+    const ioParallelism = Math.max(4, this.cfg.parallelism * 2);
+
+    for (let start = 0; start < allowed.length; start += PUSH_CHECKPOINT_OPS) {
+      const chunk = allowed.slice(start, start + PUSH_CHECKPOINT_OPS);
+      const ready = new Array<PendingUpload | null>(chunk.length).fill(null);
+      const smallCandidates: { idx: number; u: PendingUpload }[] = [];
+      const largeCandidates: { idx: number; u: PendingUpload; bytes?: Uint8Array }[] = [];
+
+      for (let idx = 0; idx < chunk.length; idx++) {
+        const u = chunk[idx]!;
+        if (u.op.op === 'delete' || u.op.kind !== 'file') {
+          ready[idx] = u;
+          done++;
+          continue;
+        }
+        const estSize = u.bytes?.length ?? u.stat?.size ?? 0;
+        if (estSize <= smallLimit) smallCandidates.push({ idx, u });
+        else largeCandidates.push({ idx, u });
       }
+
+      const smallItems: { id: string; idx: number; u: PendingUpload; data: Uint8Array | null }[] = [];
+      await pool(smallCandidates, ioParallelism, async ({ idx, u }) => {
+        const bytes = u.bytes ?? (await this.readOrNull(u.op.path));
+        if (!bytes) {
+          done++;
+          return;
+        }
+        if (!isSmallBatchSize(bytes.length, this.cfg.chunkSize)) {
+          largeCandidates.push({ idx, u, bytes });
+        } else {
+          smallItems.push({ id: String(idx), idx, u, data: bytes });
+        }
+      });
+
+      if (smallItems.length > 0) {
+        this.emitProgress({ phase: 'upload', done, total, bytesDone, bytesTotal, startedAt: cycleStartedAt, currentPath: smallItems[0]!.u.op.path }, done === 0);
+        const byIdx = new Map(smallItems.map((x) => [x.idx, x]));
+        await uploadSmallBlobsBatch(
+          this.transfer,
+          smallItems.map((x) => ({ id: x.id, data: x.data! })),
+          (id, ref) => {
+            const idx = Number(id);
+            const item = byIdx.get(idx)!;
+            const u = item.u;
+            if (u.op.op !== 'delete') {
+              u.op = { ...u.op, hash: ref.hash, size: ref.size };
+              u.stat = { size: ref.size, mtime: u.op.mtime };
+              if (item.data && isTextPath(u.op.path) && item.data.length <= this.cfg.baseCacheMaxBytes) {
+                u.bytes = item.data;
+              }
+            }
+            item.data = null;
+            ready[idx] = u;
+            done++;
+            bytesDone += ref.size;
+            this.emitProgress({ phase: 'upload', done, total, bytesDone, bytesTotal, startedAt: cycleStartedAt, currentPath: u.op.path });
+          },
+        );
+      }
+
+      await pool(largeCandidates, this.cfg.parallelism, async (entry) => {
+        const bytes = entry.bytes ?? entry.u.bytes ?? (await this.readOrNull(entry.u.op.path));
+        if (!bytes) {
+          done++;
+          return;
+        }
+        this.emitProgress({ phase: 'upload', done, total, bytesDone, bytesTotal, startedAt: cycleStartedAt, currentPath: entry.u.op.path });
+        const ref = await uploadBytes(this.transfer, bytes);
+        if (entry.u.op.op !== 'delete') {
+          entry.u.op = { ...entry.u.op, hash: ref.hash, size: ref.size };
+          entry.u.stat = { size: ref.size, mtime: entry.u.op.mtime };
+          if (isTextPath(entry.u.op.path) && bytes.length <= this.cfg.baseCacheMaxBytes) entry.u.bytes = bytes;
+        }
+        ready[entry.idx] = entry.u;
+        done++;
+        bytesDone += ref.size;
+        this.emitProgress({ phase: 'upload', done, total, bytesDone, bytesTotal, startedAt: cycleStartedAt, currentPath: entry.u.op.path });
+      });
+
+      const ops: CommitOp[] = [];
+      const byPath = new Map<string, PendingUpload>();
+      for (const u of ready) {
+        if (!u) continue;
+        const encoded = await this.encodeOp(u.op);
+        ops.push(encoded);
+        byPath.set(encoded.path, u);
+      }
+      if (ops.length === 0) continue;
+
+      const jid = await this.journal.begin({ kind: 'commit', ops });
+      const res = await this.transfer.rest.request({ method: 'POST', path: `/vaults/${this.cfg.vaultId}/commit`, json: { baseSeq: this.lastSeq, ops } });
+      if (res.status !== 200 && res.status !== 409) this.expectOk(res.status, 'commit');
+      const body = res.json() as CommitRes;
+      for (const r of body.results) if ('server' in r && r.server) r.server = { ...r.server, path: await this.cipher.fromWire(r.server.path) };
+
+      let batchOk = true;
+      const seqs: number[] = [];
+      // Коллизии — родители раньше детей: переименование папки уносит с собой файлы, и их
+      // собственные коллизии становятся неактуальными (afterRejected это проверяет по stat).
+      const plainPath = (r: { path: string }): string => byPath.get(r.path)?.op.path ?? r.path; // при E2EE r.path — шифротекст
+      const ordered = [...body.results].sort((a, b) => {
+        const ca = 'status' in a && a.status === 'collision' ? 0 : 1;
+        const cb = 'status' in b && b.status === 'collision' ? 0 : 1;
+        return ca - cb || plainPath(a).localeCompare(plainPath(b));
+      });
+      const committedNonDelete: { u: PendingUpload; seq: number }[] = [];
+      for (const r of ordered) {
+        const u = byPath.get(r.path)!;
+        if ('seq' in r) {
+          seqs.push(r.seq);
+          if (u.op.op === 'delete') await this.afterCommitted(u, r.seq);
+          else committedNonDelete.push({ u, seq: r.seq });
+        } else {
+          batchOk = (await this.afterRejected(u, r)) && batchOk;
+        }
+      }
+
+      if (committedNonDelete.length > 0) {
+        const stats = new Map<PendingUpload, { size: number; mtime: number } | null>();
+        await pool(committedNonDelete, ioParallelism, async ({ u }) => {
+          const s = await this.ports.fs.stat(u.op.path);
+          stats.set(u, s ? { size: s.size, mtime: s.mtime } : (u.stat ?? null));
+        });
+        const snapBatch: { entry: EntryState; stat: { size: number; mtime: number } | null }[] = [];
+        const cacheBatch: [string, Uint8Array][] = [];
+        for (const { u, seq } of committedNonDelete) {
+          const op = u.op;
+          if (op.op === 'delete') continue;
+          this.selfDirty.delete(op.path);
+          if (op.op === 'rename') {
+            const cached = !u.bytes && op.kind === 'file' ? await this.ports.state.baseCache.get(op.fromPath) : undefined;
+            await this.forgetPath(op.fromPath);
+            if (cached) cacheBatch.push([op.path, cached]);
+          }
+          const entry: EntryState = {
+            path: op.path, kind: op.kind, hash: op.hash, size: op.size, mtime: op.mtime,
+            deleted: false, seq, deviceId: this.cfg.deviceId, ts: this.ports.clock.now(),
+          };
+          snapBatch.push({ entry, stat: stats.get(u) ?? null });
+          if (u.bytes && op.kind === 'file') cacheBatch.push([op.path, u.bytes]);
+        }
+        await this.rememberMany(snapBatch);
+        await this.setBaseCacheMany(cacheBatch);
+        for (const { u } of committedNonDelete) {
+          const op = u.op;
+          if (op.op === 'rename') this.emitActivity('rename-remote', op.path, { detail: op.fromPath });
+          else if (op.op === 'put' && op.kind === 'file') this.emitActivity('upload', op.path, { size: op.size });
+        }
+      }
+
+      await this.journal.complete(jid);
+      // Чекпоинт прогресса: если все операции чанка легли подряд сразу за lastSeq — двигаем и сохраняем lastSeq.
+      const contiguous = seqs.length > 0 && seqs[0] === this.lastSeq + 1 && seqs[seqs.length - 1] === body.headSeq && seqs.length === body.headSeq - this.lastSeq;
+      if (contiguous && batchOk && this.deferredPaths.size === 0) {
+        this.lastSeq = body.headSeq;
+        await this.ports.state.settings.set('lastSeq', this.lastSeq);
+      }
+      allOk = allOk && batchOk;
     }
-    await this.journal.complete(jid);
-    // Если все наши операции легли подряд сразу за lastSeq — эхо можно не забирать.
-    const contiguous = seqs.length > 0 && seqs[0] === this.lastSeq + 1 && seqs[seqs.length - 1] === body.headSeq && seqs.length === body.headSeq - this.lastSeq;
-    if (contiguous && allOk) this.lastSeq = body.headSeq;
+
+    this.setProgress({ phase: 'upload', done, total, bytesDone, bytesTotal, startedAt: cycleStartedAt });
     return allOk;
   }
 
@@ -931,15 +1252,15 @@ export class SyncRunner {
       this.emitActivity('delete-remote', op.path);
       return;
     }
-    if (op.op === 'rename') await this.forgetPath(op.fromPath);
+    if (op.op === 'rename') {
+      const cached = !u.bytes ? await this.ports.state.baseCache.get(op.fromPath) : undefined;
+      await this.forgetPath(op.fromPath);
+      if (cached) await this.ports.state.baseCache.set(op.path, cached);
+    }
     const entry: EntryState = { path: op.path, kind: op.kind, hash: op.hash, size: op.size, mtime: op.mtime, deleted: false, seq, deviceId: this.cfg.deviceId, ts: this.ports.clock.now() };
     const s = await this.ports.fs.stat(op.path);
     await this.remember(entry, s ? { size: s.size, mtime: s.mtime } : (u.stat ?? null));
     if (u.bytes && op.kind === 'file') await this.ports.state.baseCache.set(op.path, u.bytes);
-    else if (op.op === 'rename') {
-      const cached = await this.ports.state.baseCache.get(op.fromPath);
-      if (cached) { await this.ports.state.baseCache.set(op.path, cached); await this.ports.state.baseCache.delete(op.fromPath); }
-    }
     if (op.op === 'rename') this.emitActivity('rename-remote', op.path, { detail: op.fromPath });
     else if (op.kind === 'file') this.emitActivity('upload', op.path, { size: op.size });
   }
@@ -992,6 +1313,33 @@ export class SyncRunner {
     await this.ports.state.snapshot.set(entry.path, pe);
   }
 
+  private async rememberMany(items: { entry: EntryState; stat: { size: number; mtime: number } | null; materialized?: boolean }[]): Promise<void> {
+    if (items.length === 0) return;
+    const now = this.ports.clock.now();
+    const pairs: [string, PathEntry][] = items.map(({ entry, stat, materialized }) => {
+      const pe: PathEntry = {
+        path: entry.path, kind: entry.kind, hash: entry.hash, size: entry.size, seq: entry.seq,
+        localMtime: stat?.mtime ?? 0, localSize: stat?.size ?? 0, checkedAt: now, materialized: materialized ?? true,
+      };
+      this.snapshot.set(entry.path, pe);
+      return [entry.path, pe];
+    });
+    if (this.ports.state.snapshot.setMany) {
+      await this.ports.state.snapshot.setMany(pairs);
+    } else {
+      for (const [k, v] of pairs) await this.ports.state.snapshot.set(k, v);
+    }
+  }
+
+  private async setBaseCacheMany(items: [string, Uint8Array][]): Promise<void> {
+    if (items.length === 0) return;
+    if (this.ports.state.baseCache.setMany) {
+      await this.ports.state.baseCache.setMany(items);
+    } else {
+      for (const [k, v] of items) await this.ports.state.baseCache.set(k, v);
+    }
+  }
+
   private async forgetPath(path: string): Promise<void> {
     this.snapshot.delete(path);
     await this.ports.state.snapshot.delete(path);
@@ -1022,10 +1370,27 @@ export class SyncRunner {
   }
 
   private async ensureParent(path: string): Promise<void> {
-    const slash = path.lastIndexOf('/');
-    if (slash < 0) return;
-    const dir = path.slice(0, slash);
-    if (!(await this.ports.fs.stat(dir))) { this.suppress.expect(dir, null); await this.ports.fs.mkdir(dir); }
+    await this.ensureParentsBatch([path]);
+  }
+
+  private async ensureParentsBatch(paths: readonly string[]): Promise<void> {
+    const dirs = new Set<string>();
+    for (const path of paths) {
+      const slash = path.lastIndexOf('/');
+      if (slash > 0) dirs.add(path.slice(0, slash));
+    }
+    if (dirs.size === 0) return;
+    const sorted = [...dirs].sort((a, b) => a.split('/').length - b.split('/').length);
+    const run = this.dirChain.then(async () => {
+      for (const dir of sorted) {
+        if (!(await this.ports.fs.stat(dir))) {
+          this.suppress.expect(dir, null);
+          await this.ports.fs.mkdir(dir);
+        }
+      }
+    });
+    this.dirChain = run.catch(() => undefined);
+    return run;
   }
 
   private async readOrNull(path: string): Promise<Uint8Array | null> {

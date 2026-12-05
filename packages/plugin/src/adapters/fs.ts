@@ -85,7 +85,9 @@ export class ObsidianFs implements FileSystemPort {
     const parts = path.split('/');
     for (let i = 1; i <= parts.length; i++) {
       const dir = parts.slice(0, i).join('/');
-      if (!(await this.adapter.exists(dir))) await this.adapter.mkdir(dir);
+      if (!(await this.adapter.exists(dir))) {
+        try { await this.adapter.mkdir(dir); } catch (e) { if (!(await this.adapter.exists(dir))) throw e; }
+      }
     }
   }
 

@@ -40,6 +40,7 @@ export interface FileSystemPort {
 export interface KV<V> {
   get(k: string): Promise<V | undefined>;
   set(k: string, v: V): Promise<void>;
+  setMany?(entries: [string, V][]): Promise<void>;
   delete(k: string): Promise<void>;
   entries(): AsyncIterable<[string, V]>;
   clear(): Promise<void>;

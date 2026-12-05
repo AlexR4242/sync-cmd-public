@@ -7,6 +7,7 @@ import type { AppendLog } from './ports.js';
  */
 export type PendingOp =
   | { kind: 'write'; path: string; hash: string | null; seq: number }
+  | { kind: 'batch-write'; count: number }
   | { kind: 'delete'; path: string; seq: number }
   | { kind: 'rename'; fromPath: string; path: string; seq: number }
   | { kind: 'commit'; ops: CommitOp[] };

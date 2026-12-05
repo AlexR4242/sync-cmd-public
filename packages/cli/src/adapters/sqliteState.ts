@@ -42,6 +42,14 @@ class JsonKV<V> implements KV<V> {
   async set(k: string, v: V): Promise<void> {
     this.db.prepare(`insert into ${this.table} (key, value) values (?, ?) on conflict(key) do update set value = excluded.value`).run(k, JSON.stringify(v));
   }
+  async setMany(entries: [string, V][]): Promise<void> {
+    if (entries.length === 0) return;
+    const stmt = this.db.prepare(`insert into ${this.table} (key, value) values (?, ?) on conflict(key) do update set value = excluded.value`);
+    const tx = this.db.transaction((rows: [string, V][]) => {
+      for (const [k, v] of rows) stmt.run(k, JSON.stringify(v));
+    });
+    tx(entries);
+  }
   async delete(k: string): Promise<void> {
     this.db.prepare(`delete from ${this.table} where key = ?`).run(k);
   }
@@ -61,6 +69,14 @@ class BlobKV implements KV<Uint8Array> {
   }
   async set(k: string, v: Uint8Array): Promise<void> {
     this.db.prepare('insert into base_cache (key, value) values (?, ?) on conflict(key) do update set value = excluded.value').run(k, Buffer.from(v));
+  }
+  async setMany(entries: [string, Uint8Array][]): Promise<void> {
+    if (entries.length === 0) return;
+    const stmt = this.db.prepare('insert into base_cache (key, value) values (?, ?) on conflict(key) do update set value = excluded.value');
+    const tx = this.db.transaction((rows: [string, Uint8Array][]) => {
+      for (const [k, v] of rows) stmt.run(k, Buffer.from(v));
+    });
+    tx(entries);
   }
   async delete(k: string): Promise<void> {
     this.db.prepare('delete from base_cache where key = ?').run(k);

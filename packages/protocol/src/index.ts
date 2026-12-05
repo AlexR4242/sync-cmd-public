@@ -6,3 +6,4 @@ export * from './ws.js';
 export * from './textkind.js';
 export * from './setup.js';
 export * from './links.js';
+export * from './batch.js';

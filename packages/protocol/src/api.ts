@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BATCH_MAX_ITEMS } from './batch.js';
 import type { CommitOp, EntryState, OplogEntry } from './ops.js';
 
 // --- примитивы ---------------------------------------------------------------
@@ -133,10 +134,14 @@ export type UsageRes = z.infer<typeof UsageResSchema>;
 
 export const BlobDescSchema = z.object({ hash: HashSchema, size: nonNegInt, chunks: z.array(HashSchema).min(1) });
 export type BlobDesc = z.infer<typeof BlobDescSchema>;
-export const BlobCheckReqSchema = z.object({ blobs: z.array(BlobDescSchema) });
+export const BlobCheckReqSchema = z.object({ blobs: z.array(BlobDescSchema), includeMissingBlobs: z.boolean().optional() });
 export type BlobCheckReq = z.infer<typeof BlobCheckReqSchema>;
-export const BlobCheckResSchema = z.object({ missingChunks: z.array(HashSchema) });
+export const BlobCheckResSchema = z.object({ missingChunks: z.array(HashSchema), missingBlobs: z.array(HashSchema).optional() });
 export type BlobCheckRes = z.infer<typeof BlobCheckResSchema>;
+export const BlobBatchGetReqSchema = z.object({ hashes: z.array(HashSchema).min(1).max(BATCH_MAX_ITEMS) });
+export type BlobBatchGetReq = z.infer<typeof BlobBatchGetReqSchema>;
+export const BlobBatchUploadResSchema = z.object({ stored: nonNegInt, skipped: nonNegInt });
+export type BlobBatchUploadRes = z.infer<typeof BlobBatchUploadResSchema>;
 export const BlobFinalizeReqSchema = BlobDescSchema;
 export type BlobFinalizeReq = BlobDesc;
 export const BlobInfoSchema = BlobDescSchema;

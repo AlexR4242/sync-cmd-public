@@ -1,3 +1,4 @@
+import { NetworkError } from '@sync-cmd/engine';
 import { DEFAULT_GC, runGc } from '@sync-cmd/server/src/gc.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { assertConverged, assertNothingLost, assertServerBlind, assertServerConsistent, createWorld, type DeviceOptions, type World } from '../src/index.js';
@@ -334,6 +335,45 @@ describe('сбои и восстановление', () => {
     expect(b.read('differs.md')).toBe('версия A');
     expect(b.conflicts).toHaveLength(1);
     expect(w.device('A').read('only-b.md')).toBe('только B');
+    await checkAll();
+  });
+
+  it('первая большая синхронизация 600 мелких файлов: пакетный перенос и чекпоинты', async () => {
+    w = await mk([{ name: 'A', platform: 'windows' }, { name: 'B', platform: 'android' }]);
+    for (let i = 0; i < 600; i++) {
+      const dir = `folder-${i % 10}`;
+      w.device('A').write(`${dir}/note-${String(i).padStart(4, '0')}.md`, `# Заметка ${i}\nтекст строки ${i}`);
+    }
+    await syncAll('A', 'B');
+    expect(w.device('B').files()).toHaveLength(600);
+    expect(w.device('B').read('folder-5/note-0595.md')).toBe('# Заметка 595\nтекст строки 595');
+    await checkAll();
+  });
+
+  it('обрыв после первого чекпоинта коммита (250 из 350 файлов) продолжает без дублей', async () => {
+    w = await mk([{ name: 'A', platform: 'windows' }, { name: 'B', platform: 'android' }]);
+    const devA = w.device('A');
+    for (let i = 0; i < 350; i++) {
+      devA.write(`n/item-${String(i).padStart(3, '0')}.md`, `body-${i}`);
+    }
+    let commits = 0;
+    devA.faults.onBefore = (req) => {
+      if (req.method === 'POST' && req.path.endsWith('/commit')) {
+        commits++;
+        if (commits === 2) throw new NetworkError('mid-push drop');
+      }
+    };
+
+    await devA.runner.runOnce();
+    expect(devA.runner.status().state).toBe('offline');
+    // Первый чекпоинт из 250 файлов уже зафиксирован на сервере и в локальном состоянии.
+    expect(await devA.state.settings.get('lastSeq')).toBe(250);
+    expect(devA.state.snapshot.map.size).toBe(250);
+
+    devA.faults.onBefore = undefined;
+    await syncAll('A', 'B');
+    expect(w.device('B').files()).toHaveLength(350);
+    expect((await serverPaths('oplog')).filter((p) => p.startsWith('n/'))).toHaveLength(350);
     await checkAll();
   });
 });

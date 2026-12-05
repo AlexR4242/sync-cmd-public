@@ -1,5 +1,17 @@
 import { createHmac } from 'node:crypto';
-import { BlobCheckReqSchema, BlobFinalizeReqSchema, HashSchema, type BlobCheckRes, type BlobInfo } from '@sync-cmd/protocol';
+import {
+  BATCH_WIRE_LIMIT,
+  BlobBatchGetReqSchema,
+  BlobCheckReqSchema,
+  BlobFinalizeReqSchema,
+  HashSchema,
+  decodeBlobBatch,
+  encodeBlobBatch,
+  type BatchBlobItem,
+  type BlobBatchUploadRes,
+  type BlobCheckRes,
+  type BlobInfo,
+} from '@sync-cmd/protocol';
 import type { FastifyPluginAsync } from 'fastify';
 import type { Kysely } from 'kysely';
 import { requireSessionOrDevice, type AppContext } from '../app.js';
@@ -9,6 +21,11 @@ import type { Schema } from '../db/schema.js';
 /** 4 МиБ + nonce(12) + tag(16) GCM-обёртки при E2EE. */
 export const CHUNK_LIMIT = 4 * 1024 * 1024 + 28;
 const ZERO_KEY = Buffer.alloc(32);
+const SQLITE_IN_CHUNK = 500;
+const SQLITE_INSERT_CHUNK = 100;
+const IO_POOL_LIMIT = 16;
+const BATCH_HEADER_BYTES = 8;
+const BATCH_ENTRY_HEADER_BYTES = 36;
 
 /** Занято кусками — из таблицы, а не обходом диска. */
 export async function usageBytes(db: Kysely<Schema>, vaultId?: string): Promise<number> {
@@ -16,6 +33,48 @@ export async function usageBytes(db: Kysely<Schema>, vaultId?: string): Promise<
   if (vaultId) q = q.where('vault_id', '=', vaultId);
   const row = await q.executeTakeFirst();
   return Number(row?.total ?? 0);
+}
+
+async function runPool<T>(items: readonly T[], limit: number, fn: (item: T) => Promise<void>): Promise<void> {
+  if (items.length === 0) return;
+  let i = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (i < items.length) {
+      const item = items[i++]!;
+      await fn(item);
+    }
+  });
+  await Promise.all(workers);
+}
+
+async function queryExistingChunkSizes(db: Kysely<Schema>, vaultId: string, hashes: readonly string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  for (let i = 0; i < hashes.length; i += SQLITE_IN_CHUNK) {
+    const slice = hashes.slice(i, i + SQLITE_IN_CHUNK);
+    const rows = await db
+      .selectFrom('chunks')
+      .select(['chunk_hash', 'size'])
+      .where('vault_id', '=', vaultId)
+      .where('chunk_hash', 'in', slice)
+      .execute();
+    for (const r of rows) out.set(r.chunk_hash, r.size);
+  }
+  return out;
+}
+
+async function queryExistingBlobs(db: Kysely<Schema>, vaultId: string, hashes: readonly string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (let i = 0; i < hashes.length; i += SQLITE_IN_CHUNK) {
+    const slice = hashes.slice(i, i + SQLITE_IN_CHUNK);
+    const rows = await db
+      .selectFrom('blobs')
+      .select('hash')
+      .where('vault_id', '=', vaultId)
+      .where('hash', 'in', slice)
+      .execute();
+    for (const r of rows) out.add(r.hash);
+  }
+  return out;
 }
 
 export const blobRoutes: FastifyPluginAsync<{ ctx: AppContext }> = async (app, { ctx }) => {
@@ -29,11 +88,169 @@ export const blobRoutes: FastifyPluginAsync<{ ctx: AppContext }> = async (app, {
   app.post<{ Params: { v: string } }>('/v1/vaults/:v/blobs/check', { preHandler: reader }, async (req) => {
     const body = BlobCheckReqSchema.parse(req.body);
     const wanted = [...new Set(body.blobs.flatMap((b) => b.chunks))];
-    if (wanted.length === 0) return { missingChunks: [] } satisfies BlobCheckRes;
-    const have = new Set(
-      (await ctx.db.selectFrom('chunks').select('chunk_hash').where('vault_id', '=', req.params.v).where('chunk_hash', 'in', wanted).execute()).map((r) => r.chunk_hash),
-    );
-    return { missingChunks: wanted.filter((h) => !have.has(h)) } satisfies BlobCheckRes;
+    const haveChunks = wanted.length > 0 ? await queryExistingChunkSizes(ctx.db, req.params.v, wanted) : new Map<string, number>();
+    const missingChunks = wanted.filter((h) => !haveChunks.has(h));
+    if (!body.includeMissingBlobs) return { missingChunks } satisfies BlobCheckRes;
+    const wantedBlobs = [...new Set(body.blobs.map((b) => b.hash))];
+    const haveBlobs = wantedBlobs.length > 0 ? await queryExistingBlobs(ctx.db, req.params.v, wantedBlobs) : new Set<string>();
+    return { missingChunks, missingBlobs: wantedBlobs.filter((h) => !haveBlobs.has(h)) } satisfies BlobCheckRes;
+  });
+
+  app.post<{ Params: { v: string } }>('/v1/vaults/:v/blobs/batch', { preHandler: writer }, async (req, reply) => {
+    const raw = req.body as Buffer | undefined;
+    if (!Buffer.isBuffer(raw)) throw new AppError(400, 'bad-request', 'binary body expected');
+
+    let items: BatchBlobItem[];
+    try {
+      items = decodeBlobBatch(new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength));
+    } catch (e) {
+      throw new AppError(400, 'bad-request', (e as Error).message);
+    }
+    if (items.length === 0) {
+      reply.code(200);
+      return { stored: 0, skipped: 0 } satisfies BlobBatchUploadRes;
+    }
+
+    const unique = new Map<string, Uint8Array>();
+    for (const item of items) {
+      const prev = unique.get(item.hash);
+      if (prev) {
+        if (Buffer.compare(Buffer.from(prev.buffer, prev.byteOffset, prev.byteLength), Buffer.from(item.data.buffer, item.data.byteOffset, item.data.byteLength)) !== 0) {
+          throw new AppError(400, 'hash-mismatch', 'conflicting duplicate hash in batch');
+        }
+        continue;
+      }
+      unique.set(item.hash, item.data);
+    }
+
+    const v = req.params.v;
+    const vault = await ctx.db.selectFrom('vaults').select('e2ee').where('id', '=', v).executeTakeFirstOrThrow();
+    if (vault.e2ee === 0) {
+      for (const [hash, bytes] of unique) {
+        if (createHmac('sha256', ZERO_KEY).update(bytes).digest('hex') !== hash) {
+          throw new AppError(400, 'hash-mismatch', 'chunk hash does not match body');
+        }
+      }
+    }
+
+    const allHashes = [...unique.keys()];
+    const existingChunks = await queryExistingChunkSizes(ctx.db, v, allHashes);
+    for (const [hash, bytes] of unique) {
+      const existingSize = existingChunks.get(hash);
+      if (existingSize !== undefined && existingSize !== bytes.length) {
+        throw new AppError(422, 'size-mismatch', `chunk ${hash} size ${existingSize}, batch says ${bytes.length}`);
+      }
+    }
+
+    const newChunks = [...unique.entries()].filter(([h]) => !existingChunks.has(h));
+    if (newChunks.length > 0) {
+      const addedBytes = newChunks.reduce((sum, [, b]) => sum + b.length, 0);
+      if ((await usageBytes(ctx.db)) + addedBytes > ctx.config.maxDataBytes) {
+        throw new AppError(507, 'quota', 'server storage quota exceeded');
+      }
+      await runPool(newChunks, IO_POOL_LIMIT, async ([h, bytes]) => {
+        await store.put(v, h, bytes);
+      });
+    }
+
+    const now = ctx.now();
+    const stored = await ctx.db.transaction().execute(async (trx) => {
+      for (let i = 0; i < newChunks.length; i += SQLITE_INSERT_CHUNK) {
+        const slice = newChunks.slice(i, i + SQLITE_INSERT_CHUNK);
+        await trx
+          .insertInto('chunks')
+          .values(slice.map(([hash, bytes]) => ({ vault_id: v, chunk_hash: hash, size: bytes.length, refcount: 0, created_at: now })))
+          .onConflict((oc) => oc.doNothing())
+          .execute();
+      }
+
+      const existingInTrx = new Set<string>();
+      for (let i = 0; i < allHashes.length; i += SQLITE_IN_CHUNK) {
+        const slice = allHashes.slice(i, i + SQLITE_IN_CHUNK);
+        const rows = await trx.selectFrom('blobs').select('hash').where('vault_id', '=', v).where('hash', 'in', slice).execute();
+        for (const r of rows) existingInTrx.add(r.hash);
+      }
+
+      const toInsert = allHashes.filter((h) => !existingInTrx.has(h));
+      for (let i = 0; i < toInsert.length; i += SQLITE_INSERT_CHUNK) {
+        const slice = toInsert.slice(i, i + SQLITE_INSERT_CHUNK);
+        await trx
+          .insertInto('blobs')
+          .values(slice.map((h) => ({ vault_id: v, hash: h, size: unique.get(h)!.length, chunk_count: 1, refcount: 0, created_at: now, last_ref_at: now })))
+          .execute();
+        await trx
+          .insertInto('blob_chunks')
+          .values(slice.map((h) => ({ vault_id: v, blob_hash: h, idx: 0, chunk_hash: h })))
+          .execute();
+      }
+
+      for (let i = 0; i < toInsert.length; i += SQLITE_IN_CHUNK) {
+        const slice = toInsert.slice(i, i + SQLITE_IN_CHUNK);
+        await trx
+          .updateTable('chunks')
+          .set((eb) => ({ refcount: eb('refcount', '+', 1) }))
+          .where('vault_id', '=', v)
+          .where('chunk_hash', 'in', slice)
+          .execute();
+      }
+      return toInsert.length;
+    });
+
+    const skipped = unique.size - stored;
+    reply.code(stored > 0 ? 201 : 200);
+    return { stored, skipped } satisfies BlobBatchUploadRes;
+  });
+
+  app.post<{ Params: { v: string } }>('/v1/vaults/:v/blobs/batch-get', { preHandler: reader }, async (req, reply) => {
+    const body = BlobBatchGetReqSchema.parse(req.body);
+    const v = req.params.v;
+    const requested: string[] = [];
+    const seen = new Set<string>();
+    for (const h of body.hashes) {
+      if (!seen.has(h)) {
+        seen.add(h);
+        requested.push(h);
+      }
+    }
+
+    const byHash = new Map<string, { hash: string; size: number; chunkHash: string }>();
+    for (let i = 0; i < requested.length; i += SQLITE_IN_CHUNK) {
+      const slice = requested.slice(i, i + SQLITE_IN_CHUNK);
+      const rows = await ctx.db
+        .selectFrom('blobs')
+        .innerJoin('blob_chunks', (join) => join.onRef('blob_chunks.vault_id', '=', 'blobs.vault_id').onRef('blob_chunks.blob_hash', '=', 'blobs.hash'))
+        .select(['blobs.hash', 'blobs.size', 'blob_chunks.chunk_hash'])
+        .where('blobs.vault_id', '=', v)
+        .where('blobs.hash', 'in', slice)
+        .where('blobs.chunk_count', '=', 1)
+        .where('blob_chunks.idx', '=', 0)
+        .execute();
+      for (const r of rows) {
+        byHash.set(r.hash, { hash: r.hash, size: r.size, chunkHash: r.chunk_hash });
+      }
+    }
+
+    const selected: { hash: string; chunkHash: string }[] = [];
+    let wireBytes = BATCH_HEADER_BYTES;
+    for (const h of requested) {
+      const row = byHash.get(h);
+      if (!row) continue;
+      const entryBytes = BATCH_ENTRY_HEADER_BYTES + row.size;
+      if (wireBytes + entryBytes > BATCH_WIRE_LIMIT) break;
+      wireBytes += entryBytes;
+      selected.push({ hash: row.hash, chunkHash: row.chunkHash });
+    }
+
+    const loaded = new Array<BatchBlobItem | null>(selected.length).fill(null);
+    await runPool(selected.map((item, idx) => ({ ...item, idx })), IO_POOL_LIMIT, async ({ hash, chunkHash, idx }) => {
+      const data = await store.get(v, chunkHash);
+      if (data) loaded[idx] = { hash, data };
+    });
+
+    const packed = loaded.filter((x): x is BatchBlobItem => x !== null);
+    const encoded = encodeBlobBatch(packed);
+    reply.header('content-type', 'application/octet-stream');
+    return reply.send(Buffer.from(encoded.buffer, encoded.byteOffset, encoded.byteLength));
   });
 
   app.put<{ Params: { v: string; h: string } }>('/v1/vaults/:v/chunks/:h', { preHandler: writer }, async (req, reply) => {

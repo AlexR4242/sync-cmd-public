@@ -15,10 +15,13 @@ export class FaultInjector {
   dropAfter = false;
   /** PUT этих кусков один раз падает сетевой ошибкой */
   readonly failChunkPutOnce = new Set<string>();
+  /** произвольный перехват перед запросом (для точечной инъекции сбоев в тестах) */
+  onBefore?: (req: RestRequest) => void | Promise<void>;
   private counter = 0;
 
   async before(req: RestRequest): Promise<void> {
     if (this.offline) throw new NetworkError('offline');
+    if (this.onBefore) await this.onBefore(req);
     if (req.method === 'PUT' && req.path.includes('/chunks/')) {
       const hash = req.path.slice(req.path.lastIndexOf('/') + 1);
       if (this.failChunkPutOnce.delete(hash)) throw new NetworkError(`injected chunk failure ${hash.slice(0, 8)}`);

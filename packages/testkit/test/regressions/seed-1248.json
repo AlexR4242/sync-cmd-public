@@ -1,0 +1,31 @@
+{
+  "seed": 1248,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Ёлка.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313234382d31392d300a'\n    ],\n...\n    [\n-     'Архив/todo.md',\n-     'd18fd0b1d0bbd0bed0bad0b820313234382d33362d300a'\n-   ],\n-   [\n-     'Ёлка.md',\n-     'd0b8d0b4d0b5d18f20313234382d32392d300ad18fd0b1d0bbd0bed0bad0b820313234382d32392d310ad0b2d0b0d0b6d0bdd0be20313234382d32392d320ad0b8d0b4d0b5d18f20313234382d32392d330a'\n-   ],\n-   [\n      'йога.md',\n      'd185d0bbd0b5d0b120313234382d312d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313234382d312d310a'\n    ],\n    [\n      'план (конфликт D1 2023-11-15 03-13).md',\n...\n    [\n-     'Проекты/README.md',\n-     'd185d0bbd0b5d0b120313234382d362d300a'\n-   ],\n-   [\n      'README.md',\n      'd0b8d0b4d0b5d18f20313234382d32302d300ad0b2d0b0d0b6d0bdd0be20313234382d32302d310ad185d0bbd0b5d0b120313234382d32302d320a'\n    ],\n    [\n      'todo (конфликт D3 2023-11-15 03-13).md',\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Ёлка.md",
+      "text": "идея 1248-29-0\nяблоки 1248-29-1\nважно 1248-29-2\nидея 1248-29-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/todo.md",
+      "text": "яблоки 1248-36-0\n"
+    },
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "delete",
+      "path": "Архив/Заметка.md"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    }
+  ]
+}

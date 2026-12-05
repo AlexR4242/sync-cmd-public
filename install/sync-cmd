@@ -1,0 +1,595 @@
+#!/usr/bin/env bash
+# Команда обслуживания сервера Sync.CMD (/usr/local/bin/sync-cmd).
+set -euo pipefail
+
+INSTALL_DIR="${SYNCCMD_DIR:-/opt/sync-cmd}"
+BACKUP_DIR="$INSTALL_DIR/backups"
+ENV_FILE="$INSTALL_DIR/.env"
+COMPOSE_FILE="$INSTALL_DIR/compose.yml"
+BIN_PATH="${SYNCCMD_BIN:-/usr/local/bin/sync-cmd}"
+REPO="AlexR4242/sync-cmd-public"
+KEEP_BACKUPS=5
+PASSWORD_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
+
+CLEANUP_DIR=""
+BACKUP_TMP=""
+SERVER_STOPPED=0
+
+cleanup() {
+  if [[ -n "$BACKUP_TMP" ]]; then
+    rm -f "$BACKUP_TMP" >/dev/null 2>&1 || true
+  fi
+  if [[ -n "$CLEANUP_DIR" ]]; then
+    rm -rf "$CLEANUP_DIR" >/dev/null 2>&1 || true
+  fi
+  if (( SERVER_STOPPED == 1 )); then
+    compose up -d server >/dev/null 2>&1 || compose start server >/dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT
+
+die() {
+  printf 'Ошибка: %s\n' "$*" >&2
+  exit 1
+}
+
+require_root() {
+  if [[ "$(id -u)" -ne 0 ]]; then
+    die "эту команду нужно запускать от root: sudo sync-cmd $*"
+  fi
+}
+
+require_installed() {
+  if [[ ! -f "$COMPOSE_FILE" ]]; then
+    die "Sync.CMD не найден в $INSTALL_DIR. Сначала установите сервер."
+  fi
+}
+
+compose() {
+  docker compose -f "$COMPOSE_FILE" --project-directory "$INSTALL_DIR" "$@"
+}
+
+run_setup() {
+  compose exec -T server node_modules/.bin/tsx packages/server/src/tools/setup.ts "$@"
+}
+
+env_get() {
+  local key="$1"
+  [[ -f "$ENV_FILE" ]] || return 0
+  awk -F= -v k="$key" '$1 == k { sub(/^[^=]*=/, ""); print; exit }' "$ENV_FILE"
+}
+
+env_set() {
+  local key="$1" val="$2" tmp
+  tmp=$(umask 077 && mktemp "$INSTALL_DIR/.env.XXXXXX")
+  if [[ -f "$ENV_FILE" ]]; then
+    awk -F= -v k="$key" '$1 != k { print }' "$ENV_FILE" > "$tmp"
+  fi
+  printf '%s=%s\n' "$key" "$val" >> "$tmp"
+  chmod 600 "$tmp"
+  mv "$tmp" "$ENV_FILE"
+}
+
+wait_healthz() {
+  local limit="${1:-45}" i
+  for (( i = 0; i < limit; i++ )); do
+    if compose exec -T server node -e "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
+generate_password() {
+  local out="" chunk
+  while (( ${#out} < 16 )); do
+    chunk=$(head -c 256 /dev/urandom | LC_ALL=C tr -dc "$PASSWORD_ALPHABET" || true)
+    out+="$chunk"
+  done
+  printf '%s\n' "${out:0:16}"
+}
+
+has_tty() {
+  [[ "${SYNCCMD_NONINTERACTIVE:-0}" != "1" ]] && (: </dev/tty) 2>/dev/null
+}
+
+read_line() {
+  local prompt="$1" out=""
+  if [[ -t 0 ]]; then
+    read -r -p "$prompt" out || return 1
+  elif has_tty; then
+    read -r -p "$prompt" out </dev/tty || return 1
+  else
+    read -r out || return 1
+  fi
+  printf '%s' "$out"
+}
+
+read_secret() {
+  local prompt="$1" out=""
+  if [[ -t 0 ]]; then
+    if ! IFS= read -r -s -p "$prompt" out; then
+      printf '\n' >&2
+      return 1
+    fi
+    printf '\n' >&2
+  elif has_tty; then
+    if ! IFS= read -r -s -p "$prompt" out </dev/tty; then
+      printf '\n' >/dev/tty
+      return 1
+    fi
+    printf '\n' >/dev/tty
+  else
+    IFS= read -r out || return 1
+  fi
+  printf '%s' "$out"
+}
+
+diagnose_caddy_logs() {
+  local logs
+  logs=$(compose logs --tail=80 caddy 2>&1 || true)
+  printf '\n' >&2
+  if printf '%s' "$logs" | grep -qiE 'rate.?limit|too many|acme:error:rateLimited|"status":[[:space:]]*429|HTTP[^0-9]*429'; then
+    printf 'Похоже, исчерпан лимит Let'\''s Encrypt для этого домена — подождите час и попробуйте снова.\n' >&2
+  elif printf '%s' "$logs" | grep -qiE '(^|[^a-zA-Z0-9])caa([^a-zA-Z0-9]|$)|forbids issuing'; then
+    printf 'Выдаче сертификата мешает CAA-запись домена. Разрешите letsencrypt.org или удалите CAA-запись у регистратора.\n' >&2
+  elif printf '%s' "$logs" | grep -qiE 'urn:ietf:params:acme:error|connection refused|timeout|no route|unauthorized|invalid'; then
+    printf 'Проверка Let'\''s Encrypt не прошла. Частые причины: у провайдера закрыты порты 80 и 443 (откройте их в панели провайдера — «Файрвол», «Сеть» или «Группы безопасности») или DNS-запись ещё обновилась не везде.\n' >&2
+  else
+    printf 'Не удалось получить сертификат. Проверьте порты 80/443 у провайдера и DNS-запись.\n' >&2
+  fi
+  printf 'Подробности в журнале Caddy: sync-cmd logs caddy\n' >&2
+}
+
+fetch_asset() {
+  local name="$1" dest="$2" ver="$3"
+  if [[ -n "${SYNCCMD_SOURCE_DIR:-}" ]]; then
+    [[ -f "$SYNCCMD_SOURCE_DIR/$name" ]] || die "файл $name не найден в $SYNCCMD_SOURCE_DIR"
+    cp "$SYNCCMD_SOURCE_DIR/$name" "$dest"
+    return 0
+  fi
+  local url="https://github.com/${REPO}/releases/download/${ver}/${name}"
+  curl -fsSL --connect-timeout 15 --max-time 60 "$url" -o "$dest" || die "не удалось скачать $url — проверьте доступ к GitHub"
+}
+
+# Работает и на компактном JSON (setup.ts --json), и на форматированном с пробелами (GitHub API).
+json_string_field() {
+  local json="$1" key="$2"
+  printf '%s\n' "$json" | awk -v k="\"$key\"" '
+    !found && match($0, k "[ \t]*:[ \t]*\"[^\"]*\"") {
+      s = substr($0, RSTART, RLENGTH)
+      sub(/^[^:]*:[ \t]*"/, "", s)
+      sub(/"$/, "", s)
+      print s
+      found = 1
+    }
+  '
+}
+
+cmd_help() {
+  cat <<'EOF'
+Управление сервером Sync.CMD:
+
+  sync-cmd status                        версия, адреса, сертификат, диск, последняя копия
+  sync-cmd update [версия]               копия базы, обновление и проверка запуска
+  sync-cmd backup                        архив всех данных в /opt/sync-cmd/backups/
+  sync-cmd restore <архив>               восстановление из архива (с подтверждением)
+  sync-cmd logs [server|caddy] [-f]      журналы контейнеров
+  sync-cmd password                      сброс пароля входа в панель (логин admin)
+  sync-cmd publish <адрес>|off [--force] включить или выключить публикацию по ссылке
+  sync-cmd uninstall [--purge]           удалить сервер (--purge удаляет также данные и копии)
+  sync-cmd help                          эта справка
+EOF
+}
+
+cmd_status() {
+  require_root "status"
+  require_installed
+  local status_json domain data_used free_disk last_backup last_size last_date
+  if run_setup status 2>/dev/null; then
+    status_json=$(run_setup status --json 2>/dev/null || true)
+  else
+    printf 'Сервер не отвечает. Проверьте контейнеры ниже.\n'
+    status_json=""
+  fi
+
+  printf '\nКонтейнеры:\n'
+  compose ps --format 'table {{.Service}}\t{{.Status}}' 2>/dev/null || compose ps
+
+  domain=$(json_string_field "$status_json" "domain")
+  if [[ -n "$domain" ]]; then
+    printf '\nСертификат:\n'
+    run_setup certificate --timeout 15 || true
+  fi
+
+  data_used=$(compose exec -T server du -sh /data 2>/dev/null | awk '{print $1}' || true)
+  free_disk=$(df -Ph "$INSTALL_DIR" | awk 'NR==2 {print $4 " свободно из " $2}')
+  printf '\nДиск:\n'
+  printf '  Данные Sync.CMD: %s\n' "${data_used:-неизвестно}"
+  printf '  На разделе:      %s\n' "$free_disk"
+
+  printf '\nРезервные копии (%s):\n' "$BACKUP_DIR"
+  last_backup=""
+  if [[ -d "$BACKUP_DIR" ]]; then
+    last_backup=$(find "$BACKUP_DIR" -maxdepth 1 -type f -name 'sync-cmd-*.tar.gz' -printf '%T@ %p\n' 2>/dev/null | LC_ALL=C sort -nr | head -n 1 | cut -d' ' -f2- || true)
+  fi
+  if [[ -n "$last_backup" ]]; then
+    last_size=$(du -sh "$last_backup" | awk '{print $1}')
+    last_date=$(date -r "$last_backup" '+%Y-%m-%d %H:%M')
+    printf '  Последняя: %s (%s, %s)\n' "$(basename "$last_backup")" "$last_size" "$last_date"
+  else
+    printf '  Резервных копий пока нет. Создать: sync-cmd backup\n'
+  fi
+}
+
+cmd_update() {
+  require_root "update"
+  require_installed
+  local target="${1:-}" cur_ver cur_caddy new_caddy release_json ts db_bak caddy_src caddy_changed=0
+  cur_ver=$(env_get SYNCCMD_VERSION)
+  cur_caddy=$(env_get CADDY_VERSION)
+
+  if [[ -z "$target" ]]; then
+    release_json=$(curl -fsSL --connect-timeout 15 --max-time 30 "https://api.github.com/repos/${REPO}/releases/latest" 2>/dev/null || true)
+    target=$(json_string_field "$release_json" "tag_name")
+    if [[ -z "$target" ]]; then
+      die "не удалось узнать последнюю версию через GitHub API. Можно указать версию вручную: sync-cmd update <версия>"
+    fi
+  fi
+  target="${target#v}"
+  if [[ ! "$target" =~ ^[0-9A-Za-z._-]+$ ]]; then
+    die "некорректный номер версии: $target"
+  fi
+  if [[ -n "$cur_ver" && "$cur_ver" == "$target" && "${SYNCCMD_FORCE_UPDATE:-0}" != "1" ]]; then
+    printf 'Уже установлена версия %s.\n' "$target"
+    return 0
+  fi
+
+  printf 'Обновление Sync.CMD: %s → %s\n' "${cur_ver:-неизвестна}" "$target"
+
+  mkdir -p "$BACKUP_DIR"
+  chmod 700 "$BACKUP_DIR"
+  ts=$(date +%Y-%m-%d-%H%M%S)
+  db_bak="$BACKUP_DIR/db-before-${cur_ver:-unknown}-${ts}.sqlite"
+  printf 'Делаю копию базы перед обновлением…\n'
+  compose exec -T server rm -f /tmp/sync-cmd-pre-update.sqlite >/dev/null 2>&1 || true
+  run_setup backup-db /tmp/sync-cmd-pre-update.sqlite
+  compose cp server:/tmp/sync-cmd-pre-update.sqlite "$db_bak"
+  compose exec -T server rm -f /tmp/sync-cmd-pre-update.sqlite >/dev/null 2>&1 || true
+  chmod 600 "$db_bak"
+  printf '  ✓ Копия базы: %s\n' "$db_bak"
+
+  CLEANUP_DIR=$(mktemp -d)
+  caddy_src="Caddyfile"
+  if [[ "$(env_get SYNCCMD_TLS_INTERNAL)" == "1" ]]; then
+    caddy_src="Caddyfile.test"
+  fi
+
+  printf 'Скачиваю файлы релиза %s…\n' "$target"
+  fetch_asset "compose.yml" "$CLEANUP_DIR/compose.yml" "$target"
+  fetch_asset "$caddy_src" "$CLEANUP_DIR/Caddyfile" "$target"
+  fetch_asset "sync-cmd" "$CLEANUP_DIR/sync-cmd" "$target"
+
+  cp "$COMPOSE_FILE" "$INSTALL_DIR/compose.yml.bak"
+  cp "$INSTALL_DIR/Caddyfile" "$INSTALL_DIR/Caddyfile.bak"
+  if ! cmp -s "$INSTALL_DIR/Caddyfile" "$CLEANUP_DIR/Caddyfile"; then
+    caddy_changed=1
+  fi
+  install -m 644 "$CLEANUP_DIR/compose.yml" "$COMPOSE_FILE"
+  install -m 644 "$CLEANUP_DIR/Caddyfile" "$INSTALL_DIR/Caddyfile"
+
+  env_set SYNCCMD_VERSION "$target"
+  # Если новый compose.yml поднял версию Caddy по умолчанию (и образ Caddy не переопределён локально), обновляем и CADDY_VERSION.
+  new_caddy=$(sed -n 's/.*\${CADDY_VERSION:-\([^}]*\)}.*/\1/p' "$COMPOSE_FILE" | head -n 1 || true)
+  if [[ -n "$new_caddy" && -z "$(env_get SYNCCMD_CADDY_IMAGE)" ]]; then
+    env_set CADDY_VERSION "$new_caddy"
+  fi
+
+  if [[ "${SYNCCMD_NO_PULL:-0}" != "1" ]]; then
+    printf 'Скачиваю образ %s…\n' "$target"
+    if ! compose pull; then
+      printf 'Не удалось скачать образ — возвращаю прежнюю версию (%s).\n' "${cur_ver:-unknown}" >&2
+      [[ -n "$cur_ver" ]] && env_set SYNCCMD_VERSION "$cur_ver"
+      [[ -n "$cur_caddy" ]] && env_set CADDY_VERSION "$cur_caddy"
+      mv -f "$INSTALL_DIR/compose.yml.bak" "$COMPOSE_FILE"
+      mv -f "$INSTALL_DIR/Caddyfile.bak" "$INSTALL_DIR/Caddyfile"
+      exit 1
+    fi
+  fi
+
+  printf 'Перезапускаю контейнеры…\n'
+  local up_ok=1
+  if ! compose up -d; then
+    up_ok=0
+  elif (( caddy_changed == 1 )); then
+    # Замена Caddyfile создаёт новый inode — пересоздаём caddy, чтобы подхватил новый bind-mount.
+    compose up -d --force-recreate caddy || up_ok=0
+  fi
+
+  if (( up_ok == 1 )) && wait_healthz 45; then
+    install -D -m 755 "$CLEANUP_DIR/sync-cmd" "$BIN_PATH"
+    rm -f "$INSTALL_DIR/compose.yml.bak" "$INSTALL_DIR/Caddyfile.bak"
+    rm -rf "$CLEANUP_DIR"
+    CLEANUP_DIR=""
+    printf '✓ Обновлено до Sync.CMD %s.\n' "$target"
+    printf '  Список изменений: https://github.com/%s/releases/tag/%s\n' "$REPO" "$target"
+    return 0
+  fi
+
+  cat >&2 <<EOF
+✗ Сервер не поднялся после обновления до ${target}.
+  Журнал: sync-cmd logs server
+  Чтобы вернуться на прежнюю версию (${cur_ver:-прежняя}):
+    1) Восстановите файлы:
+       mv $INSTALL_DIR/compose.yml.bak $COMPOSE_FILE
+       mv $INSTALL_DIR/Caddyfile.bak $INSTALL_DIR/Caddyfile
+    2) Задайте SYNCCMD_VERSION=${cur_ver:-<прежняя>} в $ENV_FILE
+    3) Запустите: docker compose -f $COMPOSE_FILE --project-directory $INSTALL_DIR up -d
+    4) При необходимости восстановите базу из копии ($db_bak):
+       docker compose -f $COMPOSE_FILE --project-directory $INSTALL_DIR stop server
+       docker compose -f $COMPOSE_FILE --project-directory $INSTALL_DIR run --rm --no-deps -T --entrypoint sh server \\
+         -c 'rm -f /data/db.sqlite /data/db.sqlite-wal /data/db.sqlite-shm && cat > /data/db.sqlite' < "$db_bak"
+       docker compose -f $COMPOSE_FILE --project-directory $INSTALL_DIR start server
+EOF
+  exit 1
+}
+
+cmd_backup() {
+  require_root "backup"
+  require_installed
+  mkdir -p "$BACKUP_DIR"
+  chmod 700 "$BACKUP_DIR"
+
+  local data_kb free_kb need_kb ts fname fpath tmp_name size_h
+  data_kb=$(compose exec -T server du -sk /data 2>/dev/null | awk '{print $1}' || true)
+  if [[ -z "$data_kb" || ! "$data_kb" =~ ^[0-9]+$ ]]; then
+    die "не удалось измерить размер данных в контейнере server — проверьте sync-cmd status"
+  fi
+  free_kb=$(df -Pk "$BACKUP_DIR" | awk 'NR==2 {print $4}')
+  need_kb=$(( data_kb + 102400 ))
+  if (( free_kb < need_kb )); then
+    die "недостаточно свободного места для копии: нужно примерно $(( (need_kb + 1023) / 1024 )) МБ, свободно $(( free_kb / 1024 )) МБ."
+  fi
+
+  ts=$(date +%Y-%m-%d-%H%M%S)
+  fname="sync-cmd-${ts}.tar.gz"
+  tmp_name=".${fname}.tmp"
+  fpath="$BACKUP_DIR/$fname"
+  BACKUP_TMP="$BACKUP_DIR/$tmp_name"
+
+  printf 'Останавливаю сервер на время копирования (устройства догонят сами)…\n'
+  compose stop server
+  SERVER_STOPPED=1
+
+  printf 'Упаковываю данные в %s…\n' "$fpath"
+  compose run --rm --no-deps -T --entrypoint tar server -czf - -C /data . > "$BACKUP_TMP"
+  chmod 600 "$BACKUP_TMP"
+  mv "$BACKUP_TMP" "$fpath"
+  BACKUP_TMP=""
+
+  printf 'Запускаю сервер обратно…\n'
+  compose start server
+  SERVER_STOPPED=0
+
+  if ! wait_healthz 45; then
+    die "копия создана ($fpath), но сервер не успел подняться — проверьте sync-cmd logs server"
+  fi
+
+  # Оставляем последние KEEP_BACKUPS архивов.
+  local old_list old
+  old_list=$(find "$BACKUP_DIR" -maxdepth 1 -type f -name 'sync-cmd-*.tar.gz' -printf '%T@ %p\n' | LC_ALL=C sort -nr | tail -n +"$(( KEEP_BACKUPS + 1 ))" | cut -d' ' -f2- || true)
+  if [[ -n "$old_list" ]]; then
+    while IFS= read -r old; do
+      [[ -n "$old" ]] && rm -f "$old"
+    done <<< "$old_list"
+  fi
+
+  size_h=$(du -sh "$fpath" | awk '{print $1}')
+  printf '✓ Резервная копия готова: %s (%s)\n' "$fpath" "$size_h"
+  printf '  Хранятся %d последних копий. Чтобы забрать копию к себе, используйте scp или WinSCP.\n' "$KEEP_BACKUPS"
+}
+
+cmd_restore() {
+  require_root "restore"
+  require_installed
+  local archive="${1:-}" abs confirm listing
+  [[ -n "$archive" ]] || die "укажите файл архива: sync-cmd restore <путь к .tar.gz>"
+  [[ -f "$archive" ]] || die "файл не найден: $archive"
+  abs=$(readlink -f "$archive")
+  if ! listing=$(tar -tzf "$abs" 2>/dev/null); then
+    die "файл $archive не похож на целый архив .tar.gz"
+  fi
+  if ! printf '%s\n' "$listing" | grep -qxE '(\./)?db\.sqlite'; then
+    die "в архиве $archive нет db.sqlite — это не резервная копия Sync.CMD"
+  fi
+
+  printf 'Текущие данные на сервере будут заменены содержимым архива %s.\n' "$abs"
+  if ! confirm=$(read_line 'Введите «да» для продолжения: '); then
+    printf '\nОтменено.\n'
+    return 0
+  fi
+  if [[ "$confirm" != "да" ]]; then
+    printf 'Отменено.\n'
+    return 0
+  fi
+
+  printf 'Останавливаю сервер…\n'
+  compose stop server >/dev/null 2>&1 || true
+  SERVER_STOPPED=1
+
+  printf 'Восстанавливаю данные…\n'
+  compose run --rm --no-deps -T --entrypoint sh server \
+    -c 'find /data -mindepth 1 -delete && tar -xzf - -C /data' < "$abs"
+
+  printf 'Запускаю сервер…\n'
+  compose up -d server
+  SERVER_STOPPED=0
+
+  if ! wait_healthz 45; then
+    die "данные восстановлены, но сервер не успел подняться — проверьте sync-cmd logs server"
+  fi
+  printf '✓ Данные восстановлены, сервер запущен.\n'
+}
+
+cmd_logs() {
+  require_root "logs"
+  require_installed
+  compose logs --tail=100 "$@"
+}
+
+cmd_password() {
+  require_root "password"
+  require_installed
+  local pw="" pw2=""
+
+  if [[ "${SYNCCMD_NONINTERACTIVE:-0}" == "1" && -n "${SYNCCMD_ADMIN_PASSWORD:-}" ]]; then
+    pw="$SYNCCMD_ADMIN_PASSWORD"
+  else
+    printf 'Новый пароль для входа в панель (логин admin).\n'
+    printf 'Придумайте пароль не короче 8 символов или нажмите Enter — придумаю сам.\n'
+    while true; do
+      if ! pw=$(read_secret 'Пароль: '); then
+        printf 'Отменено.\n'
+        return 1
+      fi
+      if [[ -z "$pw" ]]; then
+        pw=$(generate_password)
+        printf '\n  Новый пароль панели:  %s\n\n' "$pw"
+        printf 'Больше этот пароль нигде не показывается.\n'
+        if ! read_line 'Сохраните пароль в надёжном месте и нажмите Enter: ' >/dev/null; then
+          printf '\nОтменено.\n'
+          return 1
+        fi
+        break
+      fi
+      if (( ${#pw} < 8 || ${#pw} > 200 )); then
+        printf 'Пароль должен быть от 8 до 200 символов.\n'
+        continue
+      fi
+      if ! pw2=$(read_secret 'Повторите: '); then
+        printf 'Отменено.\n'
+        return 1
+      fi
+      if [[ "$pw" != "$pw2" ]]; then
+        printf 'Пароли не совпадают — попробуйте ещё раз.\n'
+        continue
+      fi
+      break
+    done
+  fi
+
+  printf '%s\n' "$pw" | run_setup password --reset
+}
+
+cmd_publish() {
+  require_root "publish"
+  require_installed
+  local target="" force=0 arg
+  for arg in "$@"; do
+    case "$arg" in
+      --force) force=1 ;;
+      -*) die "неизвестный параметр: $arg" ;;
+      *)
+        [[ -z "$target" ]] || die "укажите один адрес публикации: sync-cmd publish <адрес>|off [--force]"
+        target="$arg"
+        ;;
+    esac
+  done
+  [[ -n "$target" ]] || die "укажите адрес публикации или off: sync-cmd publish <адрес>|off [--force]"
+
+  if [[ "$target" == "off" ]]; then
+    run_setup publish off
+    printf 'Перезапускаю сервер…\n'
+    compose restart server
+    wait_healthz 45 || die "сервер не успел подняться — проверьте sync-cmd logs server"
+    printf '✓ Публикация выключена.\n'
+    return 0
+  fi
+
+  local rc=0 args=(publish "$target")
+  (( force == 1 )) && args+=(--force)
+  run_setup "${args[@]}" || rc=$?
+  if (( rc == 2 )); then
+    printf '\nКогда DNS-запись обновится, выполните ту же команду ещё раз.\n' >&2
+    printf 'Если IP сервера определился неверно (NAT у провайдера), добавьте --force.\n' >&2
+    exit 2
+  elif (( rc != 0 )); then
+    exit "$rc"
+  fi
+
+  local status_json norm_pub
+  status_json=$(run_setup status --json 2>/dev/null || true)
+  norm_pub=$(json_string_field "$status_json" "publishDomain")
+
+  printf 'Перезапускаю сервер, чтобы включить сайт публикаций…\n'
+  compose restart server
+  wait_healthz 45 || die "сервер не успел подняться — проверьте sync-cmd logs server"
+
+  printf 'Получаю и проверяю сертификат…\n'
+  if run_setup certificate; then
+    printf '✓ Публикация включена: https://%s\n' "${norm_pub:-$target}"
+    return 0
+  fi
+  diagnose_caddy_logs
+  exit 1
+}
+
+cmd_uninstall() {
+  require_root "uninstall"
+  local purge=0 arg confirm
+  for arg in "$@"; do
+    case "$arg" in
+      --purge) purge=1 ;;
+      *) die "неизвестный параметр: $arg" ;;
+    esac
+  done
+
+  if (( purge == 1 )); then
+    printf 'Внимание: будут удалены контейнеры, Docker-тома с данными, настройки и все резервные копии в %s.\n' "$INSTALL_DIR"
+    if ! confirm=$(read_line 'Введите «удалить» для подтверждения: '); then
+      printf '\nОтменено.\n'
+      return 0
+    fi
+    if [[ "$confirm" != "удалить" ]]; then
+      printf 'Отменено.\n'
+      return 0
+    fi
+    if [[ -f "$COMPOSE_FILE" ]]; then
+      compose down -v || true
+    fi
+    rm -rf "$INSTALL_DIR"
+    rm -f "$BIN_PATH"
+    printf '✓ Sync.CMD и все данные удалены.\n'
+    return 0
+  fi
+
+  require_installed
+  compose down
+  printf '✓ Контейнеры Sync.CMD остановлены и удалены.\n'
+  printf '  Данные (Docker-тома) и резервные копии в %s сохранены.\n' "$BACKUP_DIR"
+  printf '  Чтобы удалить всё целиком, выполните: sync-cmd uninstall --purge\n'
+}
+
+main() {
+  local cmd="${1:-help}"
+  shift || true
+  case "$cmd" in
+    status) cmd_status "$@" ;;
+    update) cmd_update "$@" ;;
+    backup) cmd_backup "$@" ;;
+    restore) cmd_restore "$@" ;;
+    logs) cmd_logs "$@" ;;
+    password) cmd_password "$@" ;;
+    publish) cmd_publish "$@" ;;
+    uninstall) cmd_uninstall "$@" ;;
+    help|--help|-h) cmd_help ;;
+    *)
+      printf 'Неизвестная команда: %s\n\n' "$cmd" >&2
+      cmd_help >&2
+      exit 1
+      ;;
+  esac
+}
+
+main "$@"

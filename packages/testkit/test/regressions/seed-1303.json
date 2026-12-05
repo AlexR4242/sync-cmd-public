@@ -1,0 +1,50 @@
+{
+  "seed": 1303,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-54/Заметка.md',\n      'd0b2d0b0d0b6d0bdd0be20313330332d33392d300ad0bfd0bed0b7d0b6d0b520313330332d33392d310a'\n    ],\n...\n    [\n-     'Проекты/заметка (конфликт D1 2023-11-15 03-13).md',\n-     'd0b8d0b4d0b5d18f20313330332d34352d300ad0b2d181d182d180d0b5d187d0b020313330332d34352d310a'\n-   ],\n-   [\n      'Проекты/заметка.md',\n      'd181d18bd18020313330332d34312d300a'\n    ],\n    [\n      'Проекты/Идеи.md',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Проекты/йога.md",
+      "text": "хлеб 1303-35-0\nсыр 1303-35-1\nмолоко 1303-35-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Проекты/заметка.md",
+      "text": "сыр 1303-41-0\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/йога.md",
+      "text": "важно 1303-43-0\nсыр 1303-43-1\nвстреча 1303-43-2\nидея 1303-43-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Проекты/Заметка.md",
+      "text": "идея 1303-45-0\nвстреча 1303-45-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    }
+  ]
+}

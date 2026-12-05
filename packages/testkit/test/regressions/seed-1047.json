@@ -1,0 +1,32 @@
+{
+  "seed": 1047,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-37/заметка (коллизия регистра).md',\n      'd0bcd0bed0bbd0bed0bad0be20313034372d31332d300a'\n    ],\n...\n    [\n+     'Проекты-31/data.json',\n+     'd0b2d0bed0bfd180d0bed18120313034372d332d300ad0b8d0b4d0b5d18f20313034372d332d310a'\n+   ],\n+   [\n      'Проекты/Дневник.md',\n      'd0bfd0bed0b7d0b6d0b520313034372d34342d300a'\n    ],\n    [\n      'Проекты/Идеи.md',\n...\n    [\n-     'Проекты/data.json',\n-     'd0b2d0bed0bfd180d0bed18120313034372d332d300ad0b8d0b4d0b5d18f20313034372d332d310a'\n-   ],\n-   [\n      'Проекты/README.md',\n      'd181d18bd18020313034372d32372d300ad0bfd0bed0b7d0b6d0b520313034372d32372d310ad18fd0b1d0bbd0bed0bad0b820313034372d32372d320ad18fd0b1d0bbd0bed0bad0b820313034372d32372d330a'\n    ],\n    [\n      'data.json',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/data.json",
+      "text": "вопрос 1047-3-0\nидея 1047-3-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Архив/Заметка.md",
+      "text": "молоко 1047-5-0\nважно 1047-5-1\nпозже 1047-5-2\nпозже 1047-5-3\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/README.md",
+      "text": "сыр 1047-27-0\nпозже 1047-27-1\nяблоки 1047-27-2\nяблоки 1047-27-3\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    }
+  ]
+}

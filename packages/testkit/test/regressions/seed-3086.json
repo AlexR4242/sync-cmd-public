@@ -1,0 +1,40 @@
+{
+  "seed": 3086,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Ёлка.md',\n      'd18fd0b1d0bbd0bed0bad0b820333038362d34352d300a'\n    ],\n...\n    [\n+     'Проекты/Идеи.md',\n+     'd18fd0b1d0bbd0bed0bad0b820333038362d31392d300a'\n+   ],\n+   [\n      'Проекты/йога (конфликт D2 2023-11-15 03-13).md',\n      'd0bcd0bed0bbd0bed0bad0be20333038362d32362d300ad181d0b4d0b5d0bbd0b0d0bdd0be20333038362d32362d310a'\n    ],\n    [\n      'Проекты/йога.md',\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Проекты/Идеи.md",
+      "text": "яблоки 3086-19-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Проекты/README.md",
+      "text": "яблоки 3086-23-0\nхлеб 3086-23-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "renameDir",
+      "path": "Проекты",
+      "to": "Проекты-48"
+    },
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    }
+  ]
+}

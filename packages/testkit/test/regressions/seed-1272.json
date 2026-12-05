@@ -1,0 +1,32 @@
+{
+  "seed": 1272,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-54/Заметка.md',\n      'd0b2d0bed0bfd180d0bed18120313237322d32352d300ad18fd0b1d0bbd0bed0bad0b820313237322d32352d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313237322d32352d320ad185d0bbd0b5d0b120313237322d32352d330a'\n    ],\n...\n    [\n+     'Ёлка.md',\n+     'd0b8d0b4d0b5d18f20313237322d34302d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313237322d34302d310ad0b8d0b4d0b5d18f20313237322d34302d320a'\n+   ],\n+   [\n      'заметка.md',\n      'd0b8d0b4d0b5d18f20313237322d35302d300ad181d18bd18020313237322d35302d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313237322d35302d320a'\n    ],\n    [\n      'Идеи.md',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Архив/todo.md",
+      "text": "вопрос 1272-38-0\nсыр 1272-38-1\nмолоко 1272-38-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Ёлка.md",
+      "text": "идея 1272-40-0\nсделано 1272-40-1\nидея 1272-40-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Проекты/Идеи.md",
+      "text": "вопрос 1272-44-0\nсыр 1272-44-1\nпозже 1272-44-2\n"
+    }
+  ]
+}

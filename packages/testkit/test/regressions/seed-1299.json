@@ -1,0 +1,32 @@
+{
+  "seed": 1299,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник (конфликт D2 2023-11-15 03-13).md',\n      'd181d18bd18020313239392d32302d300ad0bfd0bed0b7d0b6d0b520313239392d32302d310a'\n    ],\n...\n    [\n+     'Архив/todo (конфликт D3 2023-11-15 03-13).md',\n+     'd0b8d0b4d0b5d18f20313239392d32372d300ad0b2d0b0d0b6d0bdd0be20313239392d32372d310ad0bcd0bed0bbd0bed0bad0be20313239392d32372d320a'\n+   ],\n+   [\n      'Архив/todo.md',\n+     'd0b8d0b4d0b5d18f20313239392d34382d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313239392d34382d310ad0bfd0bed0b7d0b6d0b520313239392d34382d320a'\n-     'd0b2d181d182d180d0b5d187d0b020313239392d31392d300ad0b2d0b0d0b6d0bdd0be20313239392d31392d310ad0bfd0bed0b7d0b6d0b520313239392d31392d320a'\n    ],\n    [\n      'Дневник.md',\n      'd0b2d0bed0bfd180d0bed18120313239392d34302d300ad0bcd0bed0bbd0bed0bad0be20313239392d34302d310ad0bfd0bed0b7d0b6d0b520313239392d34302d320ad181d0b4d0b5d0bbd0b0d0bdd0be20313239392d34302d330a'\n    ],\n    [\n      'Ёлка.md',\n+     'd0b2d0bed0bfd180d0bed18120313239392d31322d300ad18fd0b1d0bbd0bed0bad0b820313239392d34392d300ad0b2d0b0d0b6d0bdd0be20313239392d34392d310a'\n-     'd0b2d0bed0bfd180d0bed18120313239392d31322d300a'\n    ],\n    [\n      'Заметка.md',\n      'd0bfd0bed0b7d0b6d0b520313239392d35342d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313239392d35342d310a'\n    ],\n    [\n      'Идеи.md',\n+     'd0b8d0b4d0b5d18f20313239392d31312d300ad0bcd0bed0bbd0bed0bad0be20313239392d31312d310ad0b2d0b0d0b6d0bdd0be20313239392d31312d320ad181d0b4d0b5d0bbd0b0d0bdd0be20313239392d32342d300ad0b2d181d182d180d0b5d187d0b020313239392d32342d310ad18fd0b1d0bbd0bed0bad0b820313239392d32342d320a'\n-     'd0b8d0b4d0b5d18f20313239392d31312d300ad0bcd0bed0bbd0bed0bad0be20313239392d31312d310ad0b2d0b0d0b6d0bdd0be20313239392d31312d320a'\n    ],\n    [\n      'Проекты-59/Дневник.md',\n      'd0b2d0b0d0b6d0bdd0be20313239392d33372d300ad0bfd0bed0b7d0b6d0b520313239392d33372d310ad0b8d0b4d0b5d18f20313239392d34352d300ad0b2d181d182d180d0b5d187d0b020313239392d34352d310ad0bfd0bed0b7d0b6d0b520313239392d34352d320a'\n    ],\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/todo.md",
+      "text": "идея 1299-48-0\nсделано 1299-48-1\nпозже 1299-48-2\n"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Ёлка.md",
+      "text": "яблоки 1299-49-0\nважно 1299-49-1\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/йога.md",
+      "text": "встреча 1299-58-0\nвстреча 1299-58-1\nидея 1299-58-2\n"
+    }
+  ]
+}

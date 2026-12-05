@@ -1,0 +1,30 @@
+{
+  "seed": 1036,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n-     'Архив-33/notes.txt',\n-     'd185d0bbd0b5d0b120313033362d32342d300a'\n-   ],\n-   [\n      'Архив-59/заметка.md',\n      'd0bfd0bed0b7d0b6d0b520313033362d34352d300ad0bcd0bed0bbd0bed0bad0be20313033362d34352d310ad0bcd0bed0bbd0bed0bad0be20313033362d34352d320ad0b2d0bed0bfd180d0bed18120313033362d34352d330a'\n    ],\n    [\n      'Архив-59/йога.md',\n...\n    [\n+     'Заметка.md',\n+     'd0bfd0bed0b7d0b6d0b520313033362d322d300a'\n-     'йога.md',\n-     'd0bcd0bed0bbd0bed0bad0be20313033362d382d300a'\n    ],\n    [\n      'Проекты-15/заметка.md',\n      'd0bcd0bed0bbd0bed0bad0be20313033362d31302d300ad0b2d0bed0bfd180d0bed18120313033362d31302d310a'\n    ],\n    [\n-     'Проекты/Дневник (конфликт D1 2023-11-15 03-13).md',\n-     'd0bcd0bed0bbd0bed0bad0be20313033362d31372d300ad181d18bd18020313033362d31372d310ad185d0bbd0b5d0b120313033362d31372d320ad0b2d0b0d0b6d0bdd0be20313033362d31372d330a'\n-   ],\n-   [\n      'Проекты/Дневник.md',\n      'd0bcd0bed0bbd0bed0bad0be20313033362d32362d300ad185d0bbd0b5d0b120313033362d32362d310ad18fd0b1d0bbd0bed0bad0b820313033362d32362d320ad0b2d0bed0bfd180d0bed18120313033362d32362d330a'\n    ],\n    [\n      'Проекты/Ёлка.md',\n...\n    [\n-     'Проекты/README.md',\n-     'd0b2d181d182d180d0b5d187d0b020313033362d32322d300ad0b2d0b0d0b6d0bdd0be20313033362d32322d310ad185d0bbd0b5d0b120313033362d32322d320ad0b2d0b0d0b6d0bdd0be20313033362d32322d330a'\n-   ],\n-   [\n-     'data.json',\n-     'd18fd0b1d0bbd0bed0bad0b820313033362d35362d300a'\n-   ],\n-   [\n-     'notes (конфликт D1 2023-11-15 03-13).txt',\n-     'd0b2d0b0d0b6d0bdd0be20313033362d32312d300ad185d0bbd0b5d0b120313033362d32312d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313033362d32312d320ad0bfd0bed0b7d0b6d0b520313033362d32312d330a'\n-   ],\n-   [\n      'notes.txt',\n      'd0bcd0bed0bbd0bed0bad0be20313033362d31392d300a'\n    ],\n    [\n      'README.md',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Заметка.md",
+      "text": "позже 1036-2-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Проекты/заметка.md",
+      "text": "молоко 1036-10-0\nвопрос 1036-10-1\n"
+    },
+    {
+      "device": "D3",
+      "action": "stable"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    }
+  ]
+}

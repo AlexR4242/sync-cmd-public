@@ -1,0 +1,32 @@
+{
+  "seed": 1012,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n+     'Архив/Ёлка.md',\n+     'd0bcd0bed0bbd0bed0bad0be20313031322d312d300a'\n+   ],\n+   [\n      'Архив/заметка.md',\n      'd18fd0b1d0bbd0bed0bad0b820313031322d35362d300ad0b8d0b4d0b5d18f20313031322d35362d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313031322d35362d320a'\n    ],\n    [\n+     'Архив/Идеи.md',\n+     'd0b2d0b0d0b6d0bdd0be20313031322d31342d300ad181d18bd18020313031322d31342d310a'\n+   ],\n+   [\n      'Архив/data.json',\n      'd0bcd0bed0bbd0bed0bad0be20313031322d34382d300ad0b2d0b0d0b6d0bdd0be20313031322d34382d310ad0b2d0bed0bfd180d0bed18120313031322d34382d320ad0bcd0bed0bbd0bed0bad0be20313031322d34382d330a'\n    ],\n    [\n      'Архив/README.md',\n...\n    [\n+     'Архив/todo.md',\n+     'd0b2d181d182d180d0b5d187d0b020313031322d33302d300ad0bfd0bed0b7d0b6d0b520313031322d33302d310ad0b2d0bed0bfd180d0bed18120313031322d33302d320a'\n+   ],\n+   [\n      'заметка.md',\n      'd0b2d0b0d0b6d0bdd0be20313031322d35392d300a'\n    ],\n    [\n      'Идеи.md',\n...\n    [\n+     'Проекты/план.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313031322d302d300ad181d18bd18020313031322d302d310ad185d0bbd0b5d0b120313031322d302d320ad181d0b4d0b5d0bbd0b0d0bdd0be20313031322d302d330a'\n+   ],\n+   [\n+     'Проекты/data.json',\n+     'd0b8d0b4d0b5d18f20313031322d32332d300ad185d0bbd0b5d0b120313031322d32332d310a'\n+   ],\n+   [\n      'Проекты/todo (конфликт D1 2023-11-15 03-13).md',\n      'd0b2d0bed0bfd180d0bed18120313031322d35352d300ad181d18bd18020313031322d35352d310ad18fd0b1d0bbd0bed0bad0b820313031322d35352d320ad181d0b4d0b5d0bbd0b0d0bdd0be20313031322d35352d330a'\n    ],\n    [\n+     'Проекты/todo (конфликт D2 2023-11-15 03-13).md',\n+     'd0bcd0bed0bbd0bed0bad0be20313031322d31372d300a'\n+   ],\n+   [\n      'Проекты/todo.md',\n      'd181d18bd18020313031322d392d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313031322d392d310a'\n    ],\n    [\n+     'data.json',\n+     'd0b8d0b4d0b5d18f20313031322d32302d300ad0b2d0bed0bfd180d0bed18120313031322d32302d310ad0b8d0b4d0b5d18f20313031322d32302d320a'\n+   ],\n+   [\n      'todo.md',\n      'd18fd0b1d0bbd0bed0bad0b820313031322d34322d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313031322d34322d310ad0b2d181d182d180d0b5d187d0b020313031322d34322d320ad181d18bd18020313031322d34322d330a'\n    ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/Дневник.md",
+      "text": "позже 1012-33-0\nпозже 1012-33-1\nяблоки 1012-33-2\n"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Архив/data.json",
+      "text": "идея 1012-35-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "rename",
+      "path": "Архив/data.json",
+      "to": "Проекты/Дневник.md"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

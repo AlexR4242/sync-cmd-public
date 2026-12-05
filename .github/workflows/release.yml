@@ -1,0 +1,322 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '[0-9]*.[0-9]*.[0-9]*'
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  verify:
+    name: Проверка релиза
+    runs-on: ubuntu-latest
+    outputs:
+      caddy_version: ${{ steps.caddy.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify tag matches package.json and manifest.json
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const tag = process.env.GITHUB_REF_NAME;
+            if (!/^\d+\.\d+\.\d+$/.test(tag)) {
+              throw new Error(`Invalid release tag: ${tag}`);
+            }
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
+            const man = JSON.parse(fs.readFileSync("packages/plugin/manifest.json", "utf8")).version;
+            if (pkg !== tag) {
+              throw new Error(`package.json version (${pkg}) does not match tag (${tag})`);
+            }
+            if (man !== tag) {
+              throw new Error(`packages/plugin/manifest.json version (${man}) does not match tag (${tag})`);
+            }
+            if (fs.existsSync("manifest.json")) {
+              const rootMan = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+              if (rootMan.version !== tag) {
+                throw new Error(`manifest.json version (${rootMan.version}) does not match tag (${tag})`);
+              }
+            }
+            if (fs.existsSync("versions.json")) {
+              const versions = JSON.parse(fs.readFileSync("versions.json", "utf8"));
+              if (!versions[tag]) {
+                throw new Error(`versions.json missing entry for ${tag}`);
+              }
+            }
+          '
+
+      - name: Extract changelog section
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const tag = process.env.GITHUB_REF_NAME;
+            const lines = fs.readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/);
+            const esc = tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const headerRe = new RegExp(`^##\\s+(?:${esc}|\\[${esc}\\])(?:\\s|$)`);
+            const start = lines.findIndex((l) => headerRe.test(l));
+            if (start === -1) {
+              throw new Error(`Section "## ${tag}" not found in CHANGELOG.md`);
+            }
+            let end = lines.findIndex((l, i) => i > start && /^##\s+/.test(l));
+            if (end === -1) end = lines.length;
+            const body = lines.slice(start + 1, end).join("\n").trim();
+            if (!body) {
+              throw new Error(`Section "## ${tag}" in CHANGELOG.md is empty`);
+            }
+            fs.writeFileSync("release-notes.md", body + "\n");
+          '
+
+      - name: Upload release notes
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: error
+
+      - name: Parse Caddy version from compose.yml
+        id: caddy
+        run: |
+          CADDY_VERSION=$(sed -n 's/.*\${CADDY_VERSION:-\([^}]*\)}.*/\1/p' install/compose.yml | head -n 1)
+          test -n "$CADDY_VERSION"
+          echo "version=$CADDY_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Typecheck web
+        run: pnpm exec tsc -p packages/web/tsconfig.json --noEmit
+
+      - name: Test
+        run: pnpm test
+
+      - name: Shellcheck install scripts
+        run: |
+          if ! command -v shellcheck >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq shellcheck
+          fi
+          shellcheck -S warning install/install.sh install/sync-cmd
+
+  plugin:
+    name: Сборка плагина
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build plugin (community build)
+        run: SYNCCMD_COMMUNITY=1 pnpm -F @sync-cmd/plugin build
+
+      - name: Package plugin assets
+        run: |
+          if ! command -v zip >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq zip
+          fi
+          mkdir -p dist-plugin/sync-cmd
+          cp packages/plugin/main.js packages/plugin/manifest.json packages/plugin/styles.css dist-plugin/
+          cp packages/plugin/main.js packages/plugin/manifest.json packages/plugin/styles.css dist-plugin/sync-cmd/
+          (cd dist-plugin && zip -r "sync-cmd-${GITHUB_REF_NAME}.zip" sync-cmd)
+          rm -rf dist-plugin/sync-cmd
+
+      - name: Upload plugin assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-assets
+          path: |
+            dist-plugin/main.js
+            dist-plugin/manifest.json
+            dist-plugin/styles.css
+            dist-plugin/sync-cmd-${{ github.ref_name }}.zip
+          if-no-files-found: error
+
+  images:
+    name: Сборка и публикация Docker-образов
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push server image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/alexr4242/sync-cmd-public:${{ github.ref_name }}
+            ghcr.io/alexr4242/sync-cmd-public:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Mirror multi-arch Caddy image to GHCR
+        run: |
+          docker buildx imagetools create \
+            -t "ghcr.io/alexr4242/sync-cmd-public-caddy:${{ needs.verify.outputs.caddy_version }}" \
+            "caddy:${{ needs.verify.outputs.caddy_version }}-alpine"
+
+  smoke-install:
+    name: Прогон установки и E2E
+    needs: [verify, images]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Copy Docker credentials for sudo
+        run: |
+          sudo mkdir -p /root/.docker
+          sudo cp ~/.docker/config.json /root/.docker/config.json
+          sudo chmod 600 /root/.docker/config.json
+
+      - name: Run install.sh in test non-interactive mode
+        env:
+          SYNCCMD_TEST: '1'
+          SYNCCMD_NONINTERACTIVE: '1'
+          SYNCCMD_SOURCE_DIR: ${{ github.workspace }}/install
+          SYNCCMD_VERSION: ${{ github.ref_name }}
+          SYNCCMD_DOMAIN: sync.localtest.me
+          SYNCCMD_ADMIN_PASSWORD: ci-smoke-password-123
+        run: |
+          sudo env \
+            SYNCCMD_TEST="$SYNCCMD_TEST" \
+            SYNCCMD_NONINTERACTIVE="$SYNCCMD_NONINTERACTIVE" \
+            SYNCCMD_SOURCE_DIR="$SYNCCMD_SOURCE_DIR" \
+            SYNCCMD_VERSION="$SYNCCMD_VERSION" \
+            SYNCCMD_DOMAIN="$SYNCCMD_DOMAIN" \
+            SYNCCMD_ADMIN_PASSWORD="$SYNCCMD_ADMIN_PASSWORD" \
+            bash install/install.sh
+
+      - name: Verify HTTPS /healthz and HTTP 308 redirect
+        run: |
+          curl -skf --resolve sync.localtest.me:443:127.0.0.1 https://sync.localtest.me/healthz | grep -qE '"ok":[[:space:]]*true'
+          code=$(curl -s -o /dev/null -w '%{http_code}' --resolve sync.localtest.me:80:127.0.0.1 http://sync.localtest.me/)
+          echo "HTTP redirect code: $code"
+          test "$code" = "308"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run live E2E suite
+        env:
+          NODE_TLS_REJECT_UNAUTHORIZED: '0'
+          NODE_OPTIONS: --dns-result-order=ipv4first
+          SYNCCMD_URL: https://sync.localtest.me
+          SYNCCMD_ADMIN_PASSWORD: ci-smoke-password-123
+        run: |
+          getent hosts sync.localtest.me >/dev/null 2>&1 || echo "127.0.0.1 sync.localtest.me" | sudo tee -a /etc/hosts >/dev/null
+          pnpm exec tsx packages/testkit/tools/e2e-live.ts
+
+      - name: Test sync-cmd status, backup and restore
+        run: |
+          sudo sync-cmd status
+          sudo sync-cmd backup
+          ARC=$(sudo find /opt/sync-cmd/backups -maxdepth 1 -type f -name 'sync-cmd-*.tar.gz' | head -n 1)
+          test -n "$ARC"
+          printf 'да\n' | sudo sync-cmd restore "$ARC"
+          sudo sync-cmd status
+
+  publish-release:
+    name: Публикация GitHub Release
+    needs: [verify, plugin, smoke-install]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download release notes
+        uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+          path: dist-notes
+
+      - name: Download plugin assets
+        uses: actions/download-artifact@v4
+        with:
+          name: plugin-assets
+          path: dist-plugin
+
+      - name: Patch install.sh version
+        run: |
+          mkdir -p dist-release
+          cp install/install.sh dist-release/install.sh
+          sed -i "s/^DEFAULT_VERSION=\".*\"/DEFAULT_VERSION=\"${GITHUB_REF_NAME}\"/" dist-release/install.sh
+          grep -qx "DEFAULT_VERSION=\"${GITHUB_REF_NAME}\"" dist-release/install.sh
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "Sync.CMD ${GITHUB_REF_NAME}" \
+            --notes-file dist-notes/release-notes.md \
+            dist-plugin/main.js \
+            dist-plugin/manifest.json \
+            dist-plugin/styles.css \
+            "dist-plugin/sync-cmd-${GITHUB_REF_NAME}.zip" \
+            dist-release/install.sh \
+            install/sync-cmd \
+            install/compose.yml \
+            install/Caddyfile

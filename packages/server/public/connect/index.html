@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#705dcf">
+<title>Подключение к Sync.CMD</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/connect/connect.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <span class="brand">
+        <img class="brand-mark" src="/icon.svg" alt="" width="26" height="26">
+        <span>Sync.CMD — подключение устройства</span>
+      </span>
+    </div>
+  </div>
+</header>
+<main class="container container-auth">
+  <section class="auth-card stack" id="with-code">
+    <div>
+      <div class="soft">Сервер</div>
+      <strong id="server"></strong>
+    </div>
+    <div>
+      <div class="code" id="code"></div>
+      <p class="muted" style="margin-top:6px">Код одноразовый и действует 10 минут.</p>
+    </div>
+    <a class="button primary btn-full" id="open">Открыть в Obsidian</a>
+    <div class="row">
+      <button id="copy-server" style="flex:1">Скопировать адрес</button>
+      <button id="copy-code" style="flex:1">Скопировать код</button>
+    </div>
+    <p class="muted hidden" id="copy-note"></p>
+    <p class="muted">Кнопка откроет Obsidian с заполненным окном подключения — останется ввести имя устройства и нажать «Подключить». Не открылось — в Obsidian: Настройки → Sync.CMD → «Подключить устройство…», введите адрес и код.</p>
+  </section>
+
+  <section class="card hidden" id="no-code">
+    <p>В ссылке нет кода подключения. Откройте панель, нажмите «Код подключения» и отсканируйте QR ещё раз.</p>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h3 style="margin-bottom:8px">Плагин ещё не установлен?</h3>
+    <ol style="margin:0 0 10px; padding-left:18px; color:var(--fg-muted); font-size:13px">
+      <li>В Obsidian: Настройки → «Сторонние плагины» → «Обзор», найдите <strong>BRAT</strong>, установите и включите.</li>
+      <li>В настройках BRAT: «Add beta plugin» → вставьте <code>AlexR4242/sync-cmd-public</code> → «Add plugin».</li>
+      <li>Включите Sync.CMD в списке сторонних плагинов и вернитесь на эту страницу.</li>
+    </ol>
+    <a href="https://github.com/AlexR4242/sync-cmd-public/blob/main/docs/guide/plugin.md" target="_blank" rel="noopener">Подробная инструкция</a>
+  </section>
+</main>
+<script type="module" src="/connect/connect.js"></script>
+</body>
+</html>

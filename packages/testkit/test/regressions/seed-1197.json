@@ -1,0 +1,30 @@
+{
+  "seed": 1197,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-27/README.md',\n      'd181d18bd18020313139372d302d300ad181d18bd18020313139372d302d310ad0b8d0b4d0b5d18f20313139372d302d320ad0bfd0bed0b7d0b6d0b520313139372d302d330a'\n    ],\n...\n    [\n-     'Архив/data.json',\n-     'd0bcd0bed0bbd0bed0bad0be20313139372d332d300a'\n-   ],\n-   [\n-     'заметка.md',\n-     'd18fd0b1d0bbd0bed0bad0b820313139372d34332d300ad0b2d181d182d180d0b5d187d0b020313139372d34332d310ad0b2d0bed0bfd180d0bed18120313139372d34332d320a'\n-   ],\n-   [\n      'Идеи (конфликт D3 2023-11-15 03-13).md',\n      'd0b2d0b0d0b6d0bdd0be20313139372d34352d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313139372d34352d310a'\n    ],\n    [\n      'Идеи.md',\n...\n    [\n-     'Проекты-57/Ёлка.md',\n-     'd185d0bbd0b5d0b120313139372d32352d300a'\n-   ],\n-   [\n-     'Проекты-57/йога.md',\n-     'd18fd0b1d0bbd0bed0bad0b820313139372d33352d300ad0b2d181d182d180d0b5d187d0b020313139372d33352d310a'\n-   ],\n-   [\n-     'Проекты-57/notes.txt',\n-     'd0b2d0b0d0b6d0bdd0be20313139372d362d300ad0b2d181d182d180d0b5d187d0b020313139372d362d310ad181d18bd18020313139372d362d320a'\n-   ],\n-   [\n-     'Проекты-57/README.md',\n-     'd0b2d0bed0bfd180d0bed18120313139372d34372d300ad185d0bbd0b5d0b120313139372d34372d310ad0bfd0bed0b7d0b6d0b520313139372d34372d320ad185d0bbd0b5d0b120313139372d34372d330a'\n-   ],\n-   [\n      'Проекты/Сцена 1.md',\n      'd18fd0b1d0bbd0bed0bad0b820313139372d392d300ad0b2d0b0d0b6d0bdd0be20313139372d392d310a'\n    ],\n    [\n      'Проекты/todo.md',\n...\n    [\n-     'README.md',\n-     'd0b2d181d182d180d0b5d187d0b020313139372d352d300ad0b2d0bed0bfd180d0bed18120313139372d352d310a'\n-   ],\n-   [\n      'todo.md',\n      'd0b8d0b4d0b5d18f20313139372d32342d300ad0b8d0b4d0b5d18f20313139372d32342d310a'\n    ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Сцена 1.md",
+      "text": "хлеб 1197-32-0\nяблоки 1197-32-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/йога.md",
+      "text": "яблоки 1197-35-0\nвстреча 1197-35-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    }
+  ]
+}

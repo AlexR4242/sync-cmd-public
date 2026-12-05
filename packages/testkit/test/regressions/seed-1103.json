@@ -1,0 +1,30 @@
+{
+  "seed": 1103,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-21/план.md',\n      'd0b2d0b0d0b6d0bdd0be20313130332d372d300a'\n    ],\n...\n    [\n+     'Проекты/йога.md',\n+     'd0bfd0bed0b7d0b6d0b520313130332d31392d300ad0b2d0b0d0b6d0bdd0be20313130332d31392d310a'\n+   ],\n+   [\n      'Проекты/Сцена 1.md',\n      'd0b2d0bed0bfd180d0bed18120313130332d34312d300a'\n    ],\n    [\n      'Проекты/notes.txt',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "план.md",
+      "text": "важно 1103-18-0\nважно 1103-18-1\nидея 1103-18-2\nпозже 1103-18-3\n"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/йога.md",
+      "text": "позже 1103-19-0\nважно 1103-19-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "crash"
+    }
+  ]
+}

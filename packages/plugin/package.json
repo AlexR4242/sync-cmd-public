@@ -1,0 +1,31 @@
+{
+  "name": "@sync-cmd/plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "dev": "node esbuild.config.mjs --watch",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@sync-cmd/engine": "workspace:*",
+    "@sync-cmd/protocol": "workspace:*",
+    "diff-match-patch": "^1.0.5",
+    "idb": "^8.0.3",
+    "y-codemirror.next": "^0.3.6",
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.32"
+  },
+  "devDependencies": {
+    "@codemirror/state": "^6.7.5",
+    "@codemirror/view": "^6.43.12",
+    "@types/diff-match-patch": "^1.0.36",
+    "builtin-modules": "^5.4.0",
+    "esbuild": "^0.28.2",
+    "fake-indexeddb": "^6.2.5",
+    "obsidian": "^1.13.1"
+  }
+}

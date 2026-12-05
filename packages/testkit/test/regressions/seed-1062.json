@@ -1,0 +1,30 @@
+{
+  "seed": 1062,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Ёлка (конфликт D3 2023-11-15 03-13).md',\n      'd18fd0b1d0bbd0bed0bad0b820313036322d33332d300ad0b2d0bed0bfd180d0bed18120313036322d33332d310ad0b8d0b4d0b5d18f20313036322d33332d320ad0bcd0bed0bbd0bed0bad0be20313036322d33332d330a'\n    ],\n...\n    [\n+     'Архив/Заметка.md',\n+     'd0b2d0bed0bfd180d0bed18120313036322d31372d300a'\n+   ],\n+   [\n      'Архив/Сцена 1.md',\n      'd0b8d0b4d0b5d18f20313036322d31302d300ad0b2d0b0d0b6d0bdd0be20313036322d31302d310ad0b8d0b4d0b5d18f20313036322d34372d300ad18fd0b1d0bbd0bed0bad0b820313036322d34372d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313036322d34372d320ad0b2d181d182d180d0b5d187d0b020313036322d34372d330a'\n    ],\n    [\n      'Заметка.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/Заметка.md",
+      "text": "вопрос 1062-17-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Проекты/заметка.md",
+      "text": "сыр 1062-19-0\nидея 1062-19-1\n"
+    },
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "online"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

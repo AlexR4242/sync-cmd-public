@@ -1,0 +1,32 @@
+{
+  "seed": 1052,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-22/план.md',\n      'd0b2d181d182d180d0b5d187d0b020313035322d32302d300ad0bfd0bed0b7d0b6d0b520313035322d32302d310ad185d0bbd0b5d0b120313035322d32302d320ad185d0bbd0b5d0b120313035322d32302d330a'\n    ],\n...\n    [\n-     'Архив/notes.txt',\n-     'd181d0b4d0b5d0bbd0b0d0bdd0be20313035322d34322d300ad0bcd0bed0bbd0bed0bad0be20313035322d34322d310a'\n-   ],\n-   [\n      'Архив/todo.md',\n      'd0bfd0bed0b7d0b6d0b520313035322d34332d300a'\n    ],\n    [\n      'Дневник (конфликт D2 2023-11-15 03-13).md',\n...\n    [\n+     'Проекты/Заметка.md',\n+     'd0bfd0bed0b7d0b6d0b520313035322d33312d300ad185d0bbd0b5d0b120313035322d33312d310ad0bfd0bed0b7d0b6d0b520313035322d33312d320ad185d0bbd0b5d0b120313035322d33312d330a'\n+   ],\n+   [\n      'Проекты/план.md',\n      'd0bcd0bed0bbd0bed0bad0be20313035322d31392d300ad0b2d0bed0bfd180d0bed18120313035322d31392d310a'\n    ],\n    [\n      'Проекты/data.json',\n...\n    [\n-     'notes.txt',\n-     'd0b2d181d182d180d0b5d187d0b020313035322d33372d300a'\n-   ],\n-   [\n      'todo.md',\n      'd18fd0b1d0bbd0bed0bad0b820313035322d31322d300ad0b2d0b0d0b6d0bdd0be20313035322d31322d310a'\n    ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "notes.txt",
+      "text": "встреча 1052-37-0\n"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/notes.txt",
+      "text": "сделано 1052-42-0\nмолоко 1052-42-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Дневник.md",
+      "text": "молоко 1052-59-0\nвстреча 1052-59-1\n"
+    }
+  ]
+}

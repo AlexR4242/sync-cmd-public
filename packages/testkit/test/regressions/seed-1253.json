@@ -1,0 +1,32 @@
+{
+  "seed": 1253,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-13/заметка.md',\n      'd185d0bbd0b5d0b120313235332d332d300a'\n    ],\n    [\n+     'Архив-27/Заметка.md',\n+     'd0b2d0b0d0b6d0bdd0be20313235332d31302d300ad0bfd0bed0b7d0b6d0b520313235332d31302d310ad18fd0b1d0bbd0bed0bad0b820313235332d31302d320ad0b2d0bed0bfd180d0bed18120313235332d31302d330a'\n+   ],\n+   [\n      'Архив/Дневник.md',\n      'd181d18bd18020313235332d35302d300a'\n    ],\n    [\n      'Архив/йога.md',\n...\n    [\n+     'Дневник.md',\n+     'd0b2d0bed0bfd180d0bed18120313235332d31362d300ad0b2d0bed0bfd180d0bed18120313235332d31362d310ad0b2d0bed0bfd180d0bed18120313235332d31362d320ad0bcd0bed0bbd0bed0bad0be20313235332d31362d330a'\n+   ],\n+   [\n      'Ёлка.md',\n      'd0bfd0bed0b7d0b6d0b520313235332d32382d300ad181d18bd18020313235332d32382d310ad0bcd0bed0bbd0bed0bad0be20313235332d32382d320a'\n    ],\n    [\n+     'заметка.md',\n+     'd0b2d181d182d180d0b5d187d0b020313235332d342d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313235332d342d310ad181d18bd18020313235332d342d320ad0bfd0bed0b7d0b6d0b520313235332d342d330a'\n+   ],\n+   [\n      'йога.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313235332d34362d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313235332d34362d310ad0b2d181d182d180d0b5d187d0b020313235332d34362d320a'\n    ],\n    [\n      'Проекты/Дневник.md',\n...\n    [\n+     'Проекты/план.md',\n+     'd0b2d0bed0bfd180d0bed18120313235332d31372d300ad181d18bd18020313235332d31372d310ad0b2d0b0d0b6d0bdd0be20313235332d31372d320ad185d0bbd0b5d0b120313235332d31372d330a'\n+   ],\n+   [\n+     'Проекты/Сцена 1.md',\n+     'd185d0bbd0b5d0b120313235332d31342d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313235332d31342d310a'\n+   ],\n+   [\n+     'Проекты/data.json',\n+     'd0bfd0bed0b7d0b6d0b520313235332d33332d300ad0b2d0bed0bfd180d0bed18120313235332d33332d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313235332d33332d320a'\n+   ],\n+   [\n      'Проекты/README.md',\n      'd0bfd0bed0b7d0b6d0b520313235332d32332d300a'\n    ],\n    [\n+     'Проекты/todo.md',\n+     'd0b8d0b4d0b5d18f20313235332d382d300a'\n+   ],\n+   [\n      'data.json',\n      'd185d0bbd0b5d0b120313235332d33372d300a'\n    ],\n+   [\n+     'todo.md',\n+     'd0b2d181d182d180d0b5d187d0b020313235332d372d300ad0bfd0bed0b7d0b6d0b520313235332d372d310ad0bcd0bed0bbd0bed0bad0be20313235332d372d320a'\n+   ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Архив/notes.txt",
+      "text": "важно 1253-24-0\nвстреча 1253-24-1\nвстреча 1253-24-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "renameDir",
+      "path": "Архив",
+      "to": "Архив-27"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Ёлка.md",
+      "text": "позже 1253-28-0\nсыр 1253-28-1\nмолоко 1253-28-2\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    }
+  ]
+}

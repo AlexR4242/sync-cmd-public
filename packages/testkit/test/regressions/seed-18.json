@@ -1,0 +1,25 @@
+{
+  "seed": 18,
+  "error": "потеряна строка \"яблоки 18-9-0\" из текста \"яблоки 18-9-0\\nмолоко 18-9-1\\nпозже 18-9-2\": expected false to be true // Object.is equality",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "offline"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Архив/notes.txt",
+      "text": "сделано 18-46-0\nвстреча 18-46-1\nсыр 18-46-2\nсделано 18-46-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "delete",
+      "path": "Архив/notes.txt"
+    }
+  ]
+}

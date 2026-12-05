@@ -1,0 +1,32 @@
+{
+  "seed": 1136,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-53/Дневник.md',\n      'd0b2d181d182d180d0b5d187d0b020313133362d31382d300ad0b8d0b4d0b5d18f20313133362d31382d310a'\n    ],\n...\n    [\n+     'Дневник.md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313133362d33362d300ad0b8d0b4d0b5d18f20313133362d33362d310ad0b2d0bed0bfd180d0bed18120313133362d33362d320a'\n+   ],\n+   [\n      'Ёлка.md',\n      'd0b2d181d182d180d0b5d187d0b020313133362d35342d300ad0b8d0b4d0b5d18f20313133362d35342d310a'\n    ],\n    [\n      'Идеи.md',\n...\n    [\n+     'план.md',\n+     'd0bcd0bed0bbd0bed0bad0be20313133362d32352d300ad0bfd0bed0b7d0b6d0b520313133362d32352d310ad0b2d0bed0bfd180d0bed18120313133362d32352d320a'\n+   ],\n+   [\n      'Проекты/Дневник.md',\n      'd0b2d181d182d180d0b5d187d0b020313133362d322d300a'\n    ],\n    [\n      'Проекты/Идеи (конфликт D3 2023-11-15 03-13).md',\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Проекты/Сцена 1.md",
+      "text": "встреча 1136-7-0\nпозже 1136-7-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Проекты/todo.md",
+      "text": "сыр 1136-10-0\nяблоки 1136-10-1\nсделано 1136-10-2\nяблоки 1136-10-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/Идеи.md",
+      "text": "вопрос 1136-29-0\n"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "seed": 1262,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-37/заметка.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313236322d33332d300a'\n    ],\n...\n    [\n+     'Архив/Ёлка.md',\n+     'd0bfd0bed0b7d0b6d0b520313236322d32332d300a'\n+   ],\n+   [\n      'Архив/Заметка (конфликт D2 2023-11-15 03-13).md',\n      'd185d0bbd0b5d0b120313236322d362d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313236322d362d310ad18fd0b1d0bbd0bed0bad0b820313236322d362d320ad0b8d0b4d0b5d18f20313236322d362d330a'\n    ],\n    [\n      'Архив/Заметка.md',\n...\n    [\n+     'Архив/notes.txt',\n+     'd0b2d0b0d0b6d0bdd0be20313236322d31382d300ad0b2d0bed0bfd180d0bed18120313236322d31382d310ad0b8d0b4d0b5d18f20313236322d31382d320a'\n+   ],\n+   [\n      'Проекты/Дневник.md',\n      'd18fd0b1d0bbd0bed0bad0b820313236322d35392d300ad0bcd0bed0bbd0bed0bad0be20313236322d35392d310ad185d0bbd0b5d0b120313236322d35392d320a'\n    ],\n    [\n      'Проекты/Ёлка (конфликт D2 2023-11-15 03-13).md',\n...\n    [\n+     'Проекты/data.json',\n+     'd0b8d0b4d0b5d18f20313236322d33382d300ad0b8d0b4d0b5d18f20313236322d33382d310ad0bcd0bed0bbd0bed0bad0be20313236322d33382d320ad185d0bbd0b5d0b120313236322d33382d330a'\n+   ],\n+   [\n      'Проекты/notes (конфликт D2 2023-11-15 03-13) 2.txt',\n      'd0b2d0bed0bfd180d0bed18120313236322d34382d300ad0b2d181d182d180d0b5d187d0b020313236322d34382d310a'\n    ],\n    [\n+     'Проекты/notes (конфликт D2 2023-11-15 03-13).txt',\n+     'd0b2d0bed0bfd180d0bed18120313236322d34382d300ad0b2d181d182d180d0b5d187d0b020313236322d34382d310a'\n+   ],\n+   [\n      'Проекты/notes.txt',\n      'd181d18bd18020313236322d31352d300ad185d0bbd0b5d0b120313236322d31352d310ad0bcd0bed0bbd0bed0bad0be20313236322d31352d320a'\n    ],\n    [\n      'Проекты/README.md',\n...\n    ],\n+   [\n+     'README.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313236322d33392d300ad0b2d181d182d180d0b5d187d0b020313236322d33392d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313236322d33392d320ad0b2d0bed0bfd180d0bed18120313236322d33392d330a'\n+   ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Архив/notes.txt",
+      "text": "важно 1262-18-0\nвопрос 1262-18-1\nидея 1262-18-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Архив/Ёлка.md",
+      "text": "позже 1262-23-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "stable"
+    }
+  ]
+}

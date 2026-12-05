@@ -1,0 +1,26 @@
+{
+  "seed": 1,
+  "error": "устройства D1 и D2 разошлись: expected [ …(26) ] to deeply equal [ …(25) ]",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "offline"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/Дневник.md",
+      "text": "идея 1-10-0\nвопрос 1-10-1\nпозже 1-10-2\nхлеб 1-10-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/Дневник.md",
+      "text": "сделано 1-19-0\nмолоко 1-19-1\nсыр 1-19-2\n"
+    }
+  ]
+}

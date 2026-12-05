@@ -1,0 +1,40 @@
+{
+  "seed": 1355,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-29/Ёлка.md',\n      'd18fd0b1d0bbd0bed0bad0b820313335352d31362d300ad185d0bbd0b5d0b120313335352d31362d310ad18fd0b1d0bbd0bed0bad0b820313335352d31362d320a'\n    ],\n...\n    [\n+     'заметка (конфликт D3 2023-11-15 03-13).md',\n+     'd0b2d181d182d180d0b5d187d0b020313335352d31302d300a'\n+   ],\n+   [\n      'заметка.md',\n      'd181d18bd18020313335352d342d300ad0b2d181d182d180d0b5d187d0b020313335352d342d310ad0b2d0bed0bfd180d0bed18120313335352d342d320ad18fd0b1d0bbd0bed0bad0b820313335352d342d330a'\n    ],\n    [\n      'Идеи.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/Заметка.md",
+      "text": "идея 1355-3-0\nхлеб 1355-3-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "заметка.md",
+      "text": "сыр 1355-4-0\nвстреча 1355-4-1\nвопрос 1355-4-2\nяблоки 1355-4-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "заметка.md",
+      "text": "встреча 1355-10-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

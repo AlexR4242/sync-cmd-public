@@ -1,0 +1,31 @@
+{
+  "seed": 1050,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-34/Дневник.md',\n      'd0b8d0b4d0b5d18f20313035302d32352d300ad0b2d181d182d180d0b5d187d0b020313035302d32352d310a'\n    ],\n...\n    [\n+     'Архив/Сцена 1 (конфликт D2 2023-11-15 03-13).md',\n+     'd0bcd0bed0bbd0bed0bad0be20313035302d332d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313035302d332d310ad0b2d181d182d180d0b5d187d0b020313035302d332d320a'\n+   ],\n+   [\n      'Архив/data.json',\n      'd0b2d0b0d0b6d0bdd0be20313035302d31352d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313035302d31352d310ad181d18bd18020313035302d31352d320a'\n    ],\n    [\n      'Архив/todo (конфликт D2 2023-11-15 03-13).md',\n...\n    [\n+     'Проекты/заметка.md',\n+     'd0b8d0b4d0b5d18f20313035302d33382d300ad0b2d0bed0bfd180d0bed18120313035302d33382d310a'\n+   ],\n+   [\n      'Проекты/Заметка.md',\n      'd0b2d0b0d0b6d0bdd0be20313035302d35342d300ad18fd0b1d0bbd0bed0bad0b820313035302d35342d310a'\n    ],\n    [\n      'Проекты/Идеи (конфликт D3 2023-11-15 03-13).md',\n...\n    [\n+     'Проекты/йога.md',\n+     'd0b8d0b4d0b5d18f20313035302d322d300a'\n+   ],\n+   [\n      'Проекты/Сцена 1.md',\n      'd0b2d0bed0bfd180d0bed18120313035302d32322d300ad0bcd0bed0bbd0bed0bad0be20313035302d32322d310ad0bfd0bed0b7d0b6d0b520313035302d32322d320ad0b2d181d182d180d0b5d187d0b020313035302d32322d330ad0b2d0b0d0b6d0bdd0be20313035302d34352d300ad0b2d0bed0bfd180d0bed18120313035302d34352d310ad0b8d0b4d0b5d18f20313035302d34352d320a'\n    ],\n    [\n      'Проекты/data.json',\n...\n    [\n+     'Проекты/README.md',\n+     'd185d0bbd0b5d0b120313035302d32372d300a'\n+   ],\n+   [\n      'data.json',\n      'd181d18bd18020313035302d33302d300a'\n    ],\n    [\n      'todo (конфликт D3 2023-11-15 03-13).md',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/йога.md",
+      "text": "идея 1050-2-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Архив/Сцена 1.md",
+      "text": "молоко 1050-3-0\nсделано 1050-3-1\nвстреча 1050-3-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "delete",
+      "path": "Проекты/data.json"
+    }
+  ]
+}

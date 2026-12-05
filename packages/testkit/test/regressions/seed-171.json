@@ -1,0 +1,38 @@
+{
+  "seed": 171,
+  "error": "устройства D1 и D3 разошлись: expected [ …(26) ] to deeply equal [ …(26) ]",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "заметка.md",
+      "text": "важно 171-3-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/заметка.md",
+      "text": "молоко 171-23-0\nсыр 171-23-1\nмолоко 171-23-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "online"
+    },
+    {
+      "device": "D1",
+      "action": "renameDir",
+      "path": "Архив",
+      "to": "Архив-47"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Архив/Заметка.md",
+      "text": "яблоки 171-48-0\nсделано 171-48-1\n"
+    }
+  ]
+}

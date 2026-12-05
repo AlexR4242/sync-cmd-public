@@ -1,0 +1,30 @@
+{
+  "seed": 1168,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n\n  [\n    [\n      'Архив-57/заметка.md',\n      'd0b2d0b0d0b6d0bdd0be20313136382d33312d300a'\n    ],\n    [\n+     'Архив-8/Дневник.md',\n+     'd0b2d0b0d0b6d0bdd0be20313136382d302d300ad18fd0b1d0bbd0bed0bad0b820313136382d302d310ad0bcd0bed0bbd0bed0bad0be20313136382d302d320ad185d0bbd0b5d0b120313136382d302d330a'\n+   ],\n+   [\n+     'Архив-8/йога.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313136382d362d300ad18fd0b1d0bbd0bed0bad0b820313136382d362d310ad0b2d0b0d0b6d0bdd0be20313136382d362d320a'\n+   ],\n+   [\n      'Ёлка.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313136382d31392d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313136382d31392d310ad0b8d0b4d0b5d18f20313136382d31392d320ad181d0b4d0b5d0bbd0b0d0bdd0be20313136382d31392d330a'\n    ],\n    [\n      'заметка.md',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Архив/Дневник.md",
+      "text": "важно 1168-0-0\nяблоки 1168-0-1\nмолоко 1168-0-2\nхлеб 1168-0-3\n"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Архив/йога.md",
+      "text": "яблоки 1168-6-0\nяблоки 1168-6-1\nважно 1168-6-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "seed": 1108,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-5/Дневник.md',\n      'd181d18bd18020313130382d322d300a'\n    ],\n...\n    [\n-     'Архив/Заметка (конфликт D1 2023-11-15 03-13).md',\n-     'd0b2d181d182d180d0b5d187d0b020313130382d31342d300ad0b2d0b0d0b6d0bdd0be20313130382d31342d310ad0b8d0b4d0b5d18f20313130382d31382d300ad18fd0b1d0bbd0bed0bad0b820313130382d31382d310ad181d18bd18020313130382d31382d320a'\n-   ],\n-   [\n      'Архив/йога.md',\n      'd185d0bbd0b5d0b120313130382d31322d300ad0b2d0bed0bfd180d0bed18120313130382d31322d310a'\n    ],\n    [\n      'Архив/data.json',\n...\n    [\n-     'заметка (конфликт D1 2023-11-15 03-13).md',\n-     'd181d18bd18020313130382d392d300ad185d0bbd0b5d0b120313130382d392d310ad0b2d0b0d0b6d0bdd0be20313130382d392d320ad18fd0b1d0bbd0bed0bad0b820313130382d392d330a'\n-   ],\n-   [\n      'заметка.md',\n      'd0b8d0b4d0b5d18f20313130382d31362d300a'\n    ],\n    [\n      'Идеи (конфликт D3 2023-11-15 03-13).md',\n...\n    [\n-     'Проекты/Сцена 1.md',\n-     'd0b2d0bed0bfd180d0bed18120313130382d312d300ad0b2d181d182d180d0b5d187d0b020313130382d312d310ad0bcd0bed0bbd0bed0bad0be20313130382d312d320ad0b8d0b4d0b5d18f20313130382d312d330a'\n-   ],\n-   [\n      'Проекты/notes.txt',\n      'd185d0bbd0b5d0b120313130382d372d300ad0b8d0b4d0b5d18f20313130382d372d310a'\n    ],\n    [\n      'Сцена 1.md',\n...\n    [\n-     'data (конфликт D1 2023-11-15 03-13).json',\n-     'd18fd0b1d0bbd0bed0bad0b820313130382d33352d300ad0bfd0bed0b7d0b6d0b520313130382d33352d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313130382d33352d320a'\n-   ],\n-   [\n      'data.json',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313130382d34322d300ad0b2d0b0d0b6d0bdd0be20313130382d34322d310a'\n    ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Заметка.md",
+      "text": "сыр 1108-9-0\nхлеб 1108-9-1\nважно 1108-9-2\nяблоки 1108-9-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Архив/заметка.md",
+      "text": "встреча 1108-14-0\nважно 1108-14-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Идеи.md",
+      "text": "хлеб 1108-59-0\nмолоко 1108-59-1\nидея 1108-59-2\nважно 1108-59-3\n"
+    }
+  ]
+}

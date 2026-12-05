@@ -1,0 +1,32 @@
+{
+  "seed": 1195,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313139352d31322d300a'\n    ],\n...\n    [\n+     'Архив/Сцена 1.md',\n+     'd0b2d0b0d0b6d0bdd0be20313139352d33362d300ad185d0bbd0b5d0b120313139352d33362d310ad181d18bd18020313139352d33362d320a'\n+   ],\n+   [\n      'Архив/notes.txt',\n      'd0b8d0b4d0b5d18f20313139352d35322d300ad0b2d0b0d0b6d0bdd0be20313139352d35322d310a'\n    ],\n    [\n      'Архив/README.md',\n...\n    [\n+     'Дневник.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313139352d32332d300ad0bcd0bed0bbd0bed0bad0be20313139352d32332d310ad185d0bbd0b5d0b120313139352d32332d320ad0b2d0bed0bfd180d0bed18120313139352d32332d330a'\n+   ],\n+   [\n      'заметка.md',\n      'd18fd0b1d0bbd0bed0bad0b820313139352d35372d300ad0b8d0b4d0b5d18f20313139352d35372d310ad0b2d181d182d180d0b5d187d0b020313139352d35372d320ad185d0bbd0b5d0b120313139352d35372d330a'\n    ],\n    [\n      'Идеи.md',\n...\n    [\n+     'README.md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313139352d32312d300ad185d0bbd0b5d0b120313139352d32312d310ad181d18bd18020313139352d32312d320ad0b2d181d182d180d0b5d187d0b020313139352d32312d330a'\n+   ],\n+   [\n      'todo (конфликт D1 2023-11-15 03-13).md',\n      'd0b2d0bed0bfd180d0bed18120313139352d322d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313139352d322d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313139352d322d320a'\n    ],\n    [\n      'todo.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/Сцена 1.md",
+      "text": "важно 1195-36-0\nхлеб 1195-36-1\nсыр 1195-36-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "notes.txt",
+      "text": "встреча 1195-51-0\nхлеб 1195-51-1\nмолоко 1195-51-2\nмолоко 1195-51-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/notes.txt",
+      "text": "идея 1195-52-0\nважно 1195-52-1\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

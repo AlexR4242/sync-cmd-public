@@ -1,0 +1,32 @@
+{
+  "seed": 1090,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Ёлка.md',\n      'd0bcd0bed0bbd0bed0bad0be20313039302d332d300ad181d18bd18020313039302d332d310ad0bfd0bed0b7d0b6d0b520313039302d332d320ad0b2d0b0d0b6d0bdd0be20313039302d332d330a'\n    ],\n...\n    [\n+     'Архив/README.md',\n+     'd181d18bd18020313039302d34392d300ad0bcd0bed0bbd0bed0bad0be20313039302d34392d310ad0b2d0b0d0b6d0bdd0be20313039302d34392d320a'\n-     'Архив/йога.md',\n-     'd18fd0b1d0bbd0bed0bad0b820313039302d312d300a'\n    ],\n    [\n      'Архив/todo.md',\n      'd0b2d0bed0bfd180d0bed18120313039302d33392d300ad0b2d0bed0bfd180d0bed18120313039302d33392d310ad18fd0b1d0bbd0bed0bad0b820313039302d33392d320a'\n    ],\n...\n    [\n+     'Проекты/Идеи.md',\n+     'd0bfd0bed0b7d0b6d0b520313039302d35322d300ad0b2d181d182d180d0b5d187d0b020313039302d35322d310ad0bfd0bed0b7d0b6d0b520313039302d35322d320a'\n+   ],\n+   [\n      'Проекты/план.md',\n      'd185d0bbd0b5d0b120313039302d33322d300a'\n    ],\n    [\n      'Проекты/Сцена 1 (конфликт D1 2023-11-15 03-13).md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Архив/заметка.md",
+      "text": "сыр 1090-50-0\nпозже 1090-50-1\n"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Проекты/Идеи.md",
+      "text": "позже 1090-52-0\nвстреча 1090-52-1\nпозже 1090-52-2\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "rename",
+      "path": "Архив/notes.txt",
+      "to": "Сцена 1.md"
+    }
+  ]
+}

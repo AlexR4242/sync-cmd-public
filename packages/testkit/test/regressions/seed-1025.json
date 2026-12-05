@@ -1,0 +1,32 @@
+{
+  "seed": 1025,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-16/notes.txt',\n      'd0bfd0bed0b7d0b6d0b520313032352d372d300ad0b2d0b0d0b6d0bdd0be20313032352d372d310ad0bcd0bed0bbd0bed0bad0be20313032352d372d320ad0b8d0b4d0b5d18f20313032352d372d330a'\n    ],\n...\n    [\n+     'Архив/Дневник.md',\n+     'd0b2d181d182d180d0b5d187d0b020313032352d34332d300ad0b8d0b4d0b5d18f20313032352d34332d310ad0b2d0bed0bfd180d0bed18120313032352d34332d320ad0bfd0bed0b7d0b6d0b520313032352d34332d330a'\n+   ],\n+   [\n      'Архив/Заметка.md',\n      'd0bfd0bed0b7d0b6d0b520313032352d31352d300ad0b2d0bed0bfd180d0bed18120313032352d31352d310a'\n    ],\n    [\n+     'Архив/йога.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313032352d34392d300ad181d18bd18020313032352d34392d310a'\n+   ],\n+   [\n      'Архив/план.md',\n      'd18fd0b1d0bbd0bed0bad0b820313032352d35392d300ad181d18bd18020313032352d35392d310ad181d18bd18020313032352d35392d320a'\n    ],\n    [\n      'Архив/notes.txt',\n...\n    [\n+     'Заметка.md',\n+     'd0b2d0bed0bfd180d0bed18120313032352d34362d300ad18fd0b1d0bbd0bed0bad0b820313032352d34362d310ad18fd0b1d0bbd0bed0bad0b820313032352d34362d320ad0bcd0bed0bbd0bed0bad0be20313032352d34362d330a'\n+   ],\n+   [\n      'Идеи (конфликт D1 2023-11-15 03-13).md',\n      'd0b2d181d182d180d0b5d187d0b020313032352d35322d300ad0b8d0b4d0b5d18f20313032352d35322d310a'\n    ],\n    [\n      'Идеи.md',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Заметка.md",
+      "text": "вопрос 1025-46-0\nяблоки 1025-46-1\nяблоки 1025-46-2\nмолоко 1025-46-3\n"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Архив/йога.md",
+      "text": "яблоки 1025-49-0\nсыр 1025-49-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/план.md",
+      "text": "яблоки 1025-59-0\nсыр 1025-59-1\nсыр 1025-59-2\n"
+    }
+  ]
+}

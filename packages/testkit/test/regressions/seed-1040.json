@@ -1,0 +1,32 @@
+{
+  "seed": 1040,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-45/Идеи.md',\n      'd0b2d0bed0bfd180d0bed18120313034302d31382d300a'\n    ],\n...\n    [\n-     'Архив-8/план.md',\n-     'd0b2d0bed0bfd180d0bed18120313034302d362d300a'\n-   ],\n-   [\n      'Архив/Ёлка (конфликт D2 2023-11-15 03-13).md',\n      'd181d18bd18020313034302d33342d300ad0b2d0b0d0b6d0bdd0be20313034302d33342d310ad0b2d0b0d0b6d0bdd0be20313034302d33342d320ad181d0b4d0b5d0bbd0b0d0bdd0be20313034302d33342d330a'\n    ],\n    [\n      'Архив/Ёлка.md',\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Архив/план.md",
+      "text": "вопрос 1040-6-0\n"
+    },
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Архив/Заметка.md",
+      "text": "идея 1040-23-0\nпозже 1040-23-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "rename",
+      "path": "Архив/notes.txt",
+      "to": "Ёлка.md"
+    }
+  ]
+}

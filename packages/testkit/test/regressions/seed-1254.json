@@ -1,0 +1,32 @@
+{
+  "seed": 1254,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-11/йога.md',\n      'd0bfd0bed0b7d0b6d0b520313235342d312d300ad0b2d0bed0bfd180d0bed18120313235342d312d310ad0b2d0b0d0b6d0bdd0be20313235342d312d320a'\n    ],\n...\n    [\n+     'Архив/data.json',\n+     'd18fd0b1d0bbd0bed0bad0b820313235342d322d300ad0b2d181d182d180d0b5d187d0b020313235342d322d310ad0bcd0bed0bbd0bed0bad0be20313235342d322d320a'\n+   ],\n+   [\n      'Заметка (конфликт D3 2023-11-15 03-13).md',\n      'd0b2d181d182d180d0b5d187d0b020313235342d34362d300ad0b2d181d182d180d0b5d187d0b020313235342d34362d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313235342d34362d320a'\n    ],\n    [\n      'Заметка.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/data.json",
+      "text": "яблоки 1254-2-0\nвстреча 1254-2-1\nмолоко 1254-2-2\n"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Проекты/Ёлка.md",
+      "text": "встреча 1254-6-0\n"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/Дневник.md",
+      "text": "вопрос 1254-12-0\nпозже 1254-12-1\nидея 1254-12-2\n"
+    },
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

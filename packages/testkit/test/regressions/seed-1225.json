@@ -1,0 +1,30 @@
+{
+  "seed": 1225,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/заметка.md',\n      'd0b2d181d182d180d0b5d187d0b020313232352d34322d300a'\n    ],\n...\n    ],\n-   [\n-     'Проекты/Сцена 1.md',\n-     'd0b2d0bed0bfd180d0bed18120313232352d33362d300ad0b2d0bed0bfd180d0bed18120313232352d33362d310ad0bfd0bed0b7d0b6d0b520313232352d33362d320ad18fd0b1d0bbd0bed0bad0b820313232352d33362d330a'\n-   ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/Сцена 1.md",
+      "text": "вопрос 1225-36-0\nвопрос 1225-36-1\nпозже 1225-36-2\nяблоки 1225-36-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "йога.md",
+      "text": "вопрос 1225-48-0\nпозже 1225-48-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "online"
+    }
+  ]
+}

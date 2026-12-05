@@ -1,0 +1,32 @@
+{
+  "seed": 1129,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n-     'Архив-29/notes.txt',\n-     'd181d18bd18020313132392d302d300ad0bfd0bed0b7d0b6d0b520313132392d302d310a'\n-   ],\n-   [\n      'Архив-40/йога.md',\n      'd0b8d0b4d0b5d18f20313132392d33372d300ad0b2d0b0d0b6d0bdd0be20313132392d33372d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313132392d33372d320a'\n    ],\n    [\n      'Архив/заметка.md',\n...\n    [\n-     'Заметка.md',\n-     'd18fd0b1d0bbd0bed0bad0b820313132392d33352d300ad0b2d181d182d180d0b5d187d0b020313132392d33352d310a'\n-   ],\n-   [\n      'йога (конфликт D3 2023-11-15 03-13).md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313132392d35362d300ad185d0bbd0b5d0b120313132392d35362d310a'\n    ],\n    [\n      'йога.md',\n...\n    [\n-     'Проекты/Заметка.md',\n-     'd181d0b4d0b5d0bbd0b0d0bdd0be20313132392d32302d300ad18fd0b1d0bbd0bed0bad0b820313132392d32302d310a'\n-   ],\n-   [\n      'Проекты/Идеи.md',\n      'd18fd0b1d0bbd0bed0bad0b820313132392d31372d300a'\n    ],\n    [\n-     'Проекты/йога.md',\n-     'd0bcd0bed0bbd0bed0bad0be20313132392d33312d300ad0bfd0bed0b7d0b6d0b520313132392d33312d310a'\n-   ],\n-   [\n-     'Проекты/план.md',\n-     'd0b2d0b0d0b6d0bdd0be20313132392d31332d300ad0bfd0bed0b7d0b6d0b520313132392d31332d310ad0b2d0bed0bfd180d0bed18120313132392d31332d320ad0b8d0b4d0b5d18f20313132392d31332d330a'\n-   ],\n-   [\n      'Проекты/todo (конфликт D2 2023-11-15 03-13).md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313132392d34362d300ad0b8d0b4d0b5d18f20313132392d34362d310ad0b2d0b0d0b6d0bdd0be20313132392d34362d320a'\n    ],\n    [\n      'Проекты/todo (конфликт D3 2023-11-15 03-13).md',\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/план.md",
+      "text": "важно 1129-13-0\nпозже 1129-13-1\nвопрос 1129-13-2\nидея 1129-13-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/todo.md",
+      "text": "вопрос 1129-45-0\nмолоко 1129-45-1\nяблоки 1129-45-2\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Проекты/todo.md",
+      "text": "важно 1129-50-0\nсделано 1129-50-1\nсыр 1129-50-2\nважно 1129-50-3\n"
+    }
+  ]
+}

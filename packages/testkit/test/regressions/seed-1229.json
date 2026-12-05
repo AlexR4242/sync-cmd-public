@@ -1,0 +1,30 @@
+{
+  "seed": 1229,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-19/заметка.md',\n      'd0bfd0bed0b7d0b6d0b520313232392d31332d300a'\n    ],\n...\n    [\n+     'Архив/Заметка.md',\n+     'd0b2d0b0d0b6d0bdd0be20313232392d33342d300a'\n+   ],\n+   [\n      'Архив/план.md',\n      'd0b2d0b0d0b6d0bdd0be20313232392d34392d300a'\n    ],\n    [\n      'Архив/notes.txt',\n...\n    [\n+     'йога.md',\n+     'd0b2d181d182d180d0b5d187d0b020313232392d33372d300ad0b2d181d182d180d0b5d187d0b020313232392d33372d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313232392d33372d320a'\n+   ],\n+   [\n      'Проекты/Ёлка.md',\n      'd181d18bd18020313232392d35302d300ad0b2d181d182d180d0b5d187d0b020313232392d35302d310a'\n    ],\n    [\n      'Проекты/Заметка.md',\n...\n    [\n+     'Проекты/йога.md',\n+     'd0b2d0b0d0b6d0bdd0be20313232392d33332d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313232392d33332d310ad185d0bbd0b5d0b120313232392d33332d320a'\n+   ],\n+   [\n      'Проекты/план.md',\n      'd181d18bd18020313232392d34372d300ad0b2d181d182d180d0b5d187d0b020313232392d34372d310ad0b2d0b0d0b6d0bdd0be20313232392d34372d320ad0b2d0b0d0b6d0bdd0be20313232392d34372d330a'\n    ],\n    [\n      'data.json',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/todo.md",
+      "text": "молоко 1229-23-0\nсделано 1229-23-1\n"
+    },
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Проекты/йога.md",
+      "text": "яблоки 1229-27-0\nважно 1229-27-1\nмолоко 1229-27-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "online"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

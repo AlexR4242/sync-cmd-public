@@ -1,0 +1,32 @@
+{
+  "seed": 1171,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник (конфликт D1 2023-11-15 03-13).md',\n      'd0b2d0bed0bfd180d0bed18120313137312d32362d300ad0bcd0bed0bbd0bed0bad0be20313137312d32362d310ad18fd0b1d0bbd0bed0bad0b820313137312d32362d320a'\n    ],\n...\n    [\n+     'Архив/план.md',\n+     'd0b2d0bed0bfd180d0bed18120313137312d33302d300ad18fd0b1d0bbd0bed0bad0b820313137312d33302d310a'\n+   ],\n+   [\n      'Архив/data.json',\n      'd0b8d0b4d0b5d18f20313137312d312d300ad0b2d181d182d180d0b5d187d0b020313137312d312d310ad18fd0b1d0bbd0bed0bad0b820313137312d312d320ad18fd0b1d0bbd0bed0bad0b820313137312d312d330a'\n    ],\n    [\n      'Ёлка (конфликт D2 2023-11-15 03-13).md',\n...\n    [\n+     'план.md',\n+     'd0b2d181d182d180d0b5d187d0b020313137312d32382d300ad0b2d0bed0bfd180d0bed18120313137312d32382d310ad0bcd0bed0bbd0bed0bad0be20313137312d32382d320a'\n+   ],\n+   [\n      'Проекты/Дневник.md',\n      'd18fd0b1d0bbd0bed0bad0b820313137312d35392d300ad0b2d0b0d0b6d0bdd0be20313137312d35392d310a'\n    ],\n    [\n+     'Проекты/Ёлка.md',\n+     'd0b2d0bed0bfd180d0bed18120313137312d31352d300a'\n+   ],\n+   [\n      'Проекты/заметка.md',\n      'd181d18bd18020313137312d372d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313137312d372d310a'\n    ],\n    [\n+     'Проекты/план.md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313137312d31312d300ad18fd0b1d0bbd0bed0bad0b820313137312d31312d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313137312d31312d320ad0b8d0b4d0b5d18f20313137312d31312d330a'\n+   ],\n+   [\n+     'Проекты/data.json',\n+     'd0b2d0bed0bfd180d0bed18120313137312d33382d300ad18fd0b1d0bbd0bed0bad0b820313137312d33382d310ad185d0bbd0b5d0b120313137312d33382d320a'\n+   ],\n+   [\n      'Проекты/README (конфликт D1 2023-11-15 03-13).md',\n      'd0b2d181d182d180d0b5d187d0b020313137312d34372d300ad0b2d0bed0bfd180d0bed18120313137312d34372d310a'\n    ],\n    [\n      'Проекты/README.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "data.json",
+      "text": "хлеб 1171-41-0\nхлеб 1171-41-1\n"
+    },
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Архив/notes.txt",
+      "text": "сыр 1171-50-0\nяблоки 1171-50-1\nпозже 1171-50-2\nсыр 1171-50-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/Дневник.md",
+      "text": "яблоки 1171-59-0\nважно 1171-59-1\n"
+    }
+  ]
+}

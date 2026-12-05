@@ -1,0 +1,31 @@
+{
+  "seed": 1069,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-14/todo.md',\n      'd185d0bbd0b5d0b120313036392d31312d300ad181d18bd18020313036392d31312d310a'\n    ],\n...\n    [\n+     'Архив/Ёлка.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313036392d33332d300ad181d18bd18020313036392d33332d310ad0b8d0b4d0b5d18f20313036392d33332d320ad18fd0b1d0bbd0bed0bad0b820313036392d33332d330a'\n+   ],\n+   [\n      'Архив/йога (конфликт D2 2023-11-15 03-13).md',\n      'd181d18bd18020313036392d342d300ad0b8d0b4d0b5d18f20313036392d35322d300a'\n    ],\n    [\n      'Архив/йога.md',\n...\n    [\n+     'Архив/data (конфликт D2 2023-11-15 03-13) 2.json',\n+     'd0b8d0b4d0b5d18f20313036392d32332d300ad18fd0b1d0bbd0bed0bad0b820313036392d32332d310ad0bcd0bed0bbd0bed0bad0be20313036392d32332d320ad181d18bd18020313036392d32332d330a'\n+   ],\n+   [\n+     'Архив/data (конфликт D2 2023-11-15 03-13).json',\n+     'd0b8d0b4d0b5d18f20313036392d32332d300ad18fd0b1d0bbd0bed0bad0b820313036392d32332d310ad0bcd0bed0bbd0bed0bad0be20313036392d32332d320ad181d18bd18020313036392d32332d330a'\n+   ],\n+   [\n      'Архив/notes.txt',\n      'd181d18bd18020313036392d34392d300ad18fd0b1d0bbd0bed0bad0b820313036392d34392d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313036392d34392d320a'\n    ],\n    [\n+     'Дневник.md',\n+     'd0bfd0bed0b7d0b6d0b520313036392d32342d300ad0b2d0b0d0b6d0bdd0be20313036392d32342d310ad0b2d0b0d0b6d0bdd0be20313036392d32342d320a'\n+   ],\n+   [\n      'Идеи.md',\n      'd181d18bd18020313036392d33382d300ad0b2d181d182d180d0b5d187d0b020313036392d33382d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313036392d33382d320ad181d0b4d0b5d0bbd0b0d0bdd0be20313036392d33382d330a'\n    ],\n    [\n      'Проекты-54/Дневник.md',\n...\n    [\n+     'Проекты/йога.md',\n+     'd0bcd0bed0bbd0bed0bad0be20313036392d392d300ad0b2d181d182d180d0b5d187d0b020313036392d392d310ad0b2d0bed0bfd180d0bed18120313036392d392d320ad18fd0b1d0bbd0bed0bad0b820313036392d392d330a'\n+   ],\n+   [\n      'Проекты/notes (конфликт D2 2023-11-15 03-13).txt',\n      'd0bcd0bed0bbd0bed0bad0be20313036392d35302d300ad181d18bd18020313036392d35302d310ad0b2d0b0d0b6d0bdd0be20313036392d35302d320a'\n    ],\n    [\n      'Проекты/notes.txt',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Архив/йога.md",
+      "text": "сыр 1069-4-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/йога.md",
+      "text": "молоко 1069-9-0\nвстреча 1069-9-1\nвопрос 1069-9-2\nяблоки 1069-9-3\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "delete",
+      "path": "Архив/йога.md"
+    }
+  ]
+}

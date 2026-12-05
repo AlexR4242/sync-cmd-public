@@ -1,0 +1,32 @@
+{
+  "seed": 1193,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник.md',\n      'd18fd0b1d0bbd0bed0bad0b820313139332d31362d300ad0b2d0b0d0b6d0bdd0be20313139332d31362d310a'\n    ],\n...\n    [\n+     'Дневник.md',\n+     'd0b2d0bed0bfd180d0bed18120313139332d31342d300a'\n+   ],\n+   [\n      'Ёлка.md',\n      'd181d18bd18020313139332d33312d300ad181d18bd18020313139332d33312d310ad0bfd0bed0b7d0b6d0b520313139332d33312d320ad0bfd0bed0b7d0b6d0b520313139332d33312d330a'\n    ],\n    [\n      'Заметка (коллизия регистра).md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Проекты/README.md",
+      "text": "яблоки 1193-3-0\nвстреча 1193-3-1\nсыр 1193-3-2\nхлеб 1193-3-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Проекты/заметка.md",
+      "text": "встреча 1193-4-0\nважно 1193-4-1\nяблоки 1193-4-2\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "data.json",
+      "text": "яблоки 1193-28-0\nвопрос 1193-28-1\n"
+    }
+  ]
+}

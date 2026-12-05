@@ -1,0 +1,22 @@
+{
+  "seed": 13,
+  "error": "устройства D1 и D3 разошлись: expected [ …(24) ] to deeply equal [ …(25) ]",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Архив/заметка.md",
+      "text": "идея 13-45-0\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/Заметка.md",
+      "text": "хлеб 13-59-0\n"
+    }
+  ]
+}

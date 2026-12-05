@@ -1,0 +1,30 @@
+{
+  "seed": 1066,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n+     'Архив-41/Дневник.md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313036362d342d300a'\n+   ],\n+   [\n+     'Архив-41/todo.md',\n+     'd185d0bbd0b5d0b120313036362d32332d300ad0b2d0b0d0b6d0bdd0be20313036362d32332d310ad181d18bd18020313036362d32332d320ad18fd0b1d0bbd0bed0bad0b820313036362d32332d330a'\n+   ],\n+   [\n      'Архив/Ёлка.md',\n      'd0b2d0b0d0b6d0bdd0be20313036362d362d300ad0bfd0bed0b7d0b6d0b520313036362d362d310ad18fd0b1d0bbd0bed0bad0b820313036362d362d320ad0b8d0b4d0b5d18f20313036362d362d330a'\n    ],\n    [\n      'Архив/Идеи.md',\n...\n    [\n+     'Заметка.md',\n+     'd0bfd0bed0b7d0b6d0b520313036362d33322d300a'\n+   ],\n+   [\n      'Проекты-58/Дневник.md',\n      'd0b2d181d182d180d0b5d187d0b020313036362d34362d300ad0b8d0b4d0b5d18f20313036362d34362d310a'\n    ],\n    [\n      'Проекты-58/Заметка.md',\n...\n    [\n+     'Проекты/Идеи.md',\n+     'd185d0bbd0b5d0b120313036362d33302d300a'\n+   ],\n+   [\n      'Проекты/data.json',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313036362d35392d300ad0b8d0b4d0b5d18f20313036362d35392d310a'\n    ],\n    [\n      'Сцена 1.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Проекты/Идеи.md",
+      "text": "хлеб 1066-30-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Заметка.md",
+      "text": "позже 1066-32-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

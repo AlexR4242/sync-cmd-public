@@ -1,0 +1,30 @@
+{
+  "seed": 1223,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n-     'Архив/Дневник.md',\n-     'd181d0b4d0b5d0bbd0b0d0bdd0be20313232332d33392d300a'\n-   ],\n-   [\n-     'Архив/йога (конфликт D1 2023-11-15 03-13).md',\n-     'd0b8d0b4d0b5d18f20313232332d34372d300ad0bfd0bed0b7d0b6d0b520313232332d34372d310ad185d0bbd0b5d0b120313232332d34372d320a'\n-   ],\n-   [\n      'Архив/йога.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313232332d34312d300ad185d0bbd0b5d0b120313232332d34312d310a'\n    ],\n    [\n      'Архив/план.md',\n...\n    [\n-     'Архив/Сцена 1.md',\n-     'd181d18bd18020313232332d31372d300ad185d0bbd0b5d0b120313232332d31372d310a'\n-   ],\n-   [\n      'Архив/data.json',\n      'd18fd0b1d0bbd0bed0bad0b820313232332d362d300ad0b2d181d182d180d0b5d187d0b020313232332d362d310a'\n    ],\n    [\n-     'Архив/notes.txt',\n-     'd0bfd0bed0b7d0b6d0b520313232332d34342d300ad0b8d0b4d0b5d18f20313232332d34342d310ad185d0bbd0b5d0b120313232332d34342d320ad185d0bbd0b5d0b120313232332d34342d330a'\n-   ],\n-   [\n      'Архив/README.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313232332d31322d300ad0b8d0b4d0b5d18f20313232332d31322d310a'\n    ],\n    [\n      'Дневник.md',\n...\n    [\n-     'Проекты/заметка (конфликт D1 2023-11-15 03-13).md',\n-     'd181d18bd18020313232332d32392d300ad0bfd0bed0b7d0b6d0b520313232332d32392d310ad18fd0b1d0bbd0bed0bad0b820313232332d32392d320ad0bcd0bed0bbd0bed0bad0be20313232332d32392d330a'\n-   ],\n-   [\n      'Проекты/заметка.md',\n      'd181d18bd18020313232332d352d300ad0bfd0bed0b7d0b6d0b520313232332d352d310a'\n    ],\n    [\n      'Проекты/Идеи.md',\n...\n      'Проекты/README.md',\n+     'd0b8d0b4d0b5d18f20313232332d372d300ad0b2d0bed0bfd180d0bed18120313232332d372d310a'\n-     'd185d0bbd0b5d0b120313232332d35312d300ad185d0bbd0b5d0b120313232332d35312d310ad0bcd0bed0bbd0bed0bad0be20313232332d35312d320a'\n    ],\n    [\n      'Сцена 1.md',\n      'd0b8d0b4d0b5d18f20313232332d322d300ad0b2d0b0d0b6d0bdd0be20313232332d322d310a'\n    ],\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/Заметка.md",
+      "text": "сыр 1223-29-0\nпозже 1223-29-1\nяблоки 1223-29-2\nмолоко 1223-29-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/йога.md",
+      "text": "идея 1223-47-0\nпозже 1223-47-1\nхлеб 1223-47-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    }
+  ]
+}

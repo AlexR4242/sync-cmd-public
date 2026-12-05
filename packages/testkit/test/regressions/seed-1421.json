@@ -1,0 +1,40 @@
+{
+  "seed": 1421,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-33/data.json',\n      'd185d0bbd0b5d0b120313432312d322d300ad18fd0b1d0bbd0bed0bad0b820313432312d322d310ad0b2d0b0d0b6d0bdd0be20313432312d322d320ad18fd0b1d0bbd0bed0bad0b820313432312d322d330a'\n    ],\n...\n    [\n+     'заметка (конфликт D2 2023-11-15 03-13).md',\n+     'd185d0bbd0b5d0b120313432312d31302d300ad0b2d0b0d0b6d0bdd0be20313432312d31302d310ad0b2d0bed0bfd180d0bed18120313432312d31302d320a'\n+   ],\n+   [\n      'заметка.md',\n      'd0b2d0b0d0b6d0bdd0be20313432312d35312d300ad0bcd0bed0bbd0bed0bad0be20313432312d35312d310ad185d0bbd0b5d0b120313432312d35312d320a'\n    ],\n    [\n      'Проекты/Дневник.md',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/data.json",
+      "text": "важно 1421-3-0\nвопрос 1421-3-1\nвопрос 1421-3-2\n"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "заметка.md",
+      "text": "важно 1421-5-0\nвопрос 1421-5-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "заметка.md",
+      "text": "хлеб 1421-10-0\nважно 1421-10-1\nвопрос 1421-10-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "seed": 1343,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313334332d31372d300ad0b2d181d182d180d0b5d187d0b020313334332d31372d310ad0b2d0b0d0b6d0bdd0be20313334332d31372d320a'\n    ],\n...\n    [\n+     'Проекты/заметка (конфликт D3 2023-11-15 03-13).md',\n+     'd0b2d0bed0bfd180d0bed18120313334332d352d300ad0b2d0b0d0b6d0bdd0be20313334332d352d310ad18fd0b1d0bbd0bed0bad0b820313334332d352d320ad0bcd0bed0bbd0bed0bad0be20313334332d352d330a'\n+   ],\n+   [\n      'Проекты/заметка.md',\n      'd0b8d0b4d0b5d18f20313334332d33372d300ad0bfd0bed0b7d0b6d0b520313334332d33372d310a'\n    ],\n    [\n      'Проекты/Идеи.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/Ёлка.md",
+      "text": "сделано 1343-13-0\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Проекты/Сцена 1.md",
+      "text": "вопрос 1343-35-0\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Проекты/Сцена 1.md",
+      "text": "вопрос 1343-51-0\nважно 1343-51-1\nвопрос 1343-51-2\nвопрос 1343-51-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

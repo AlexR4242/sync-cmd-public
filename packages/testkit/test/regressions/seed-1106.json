@@ -1,0 +1,31 @@
+{
+  "seed": 1106,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Заметка.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313130362d382d300a'\n    ],\n...\n    [\n+     'Архив/data.json',\n+     'd181d18bd18020313130362d33312d300a'\n+   ],\n+   [\n      'Архив/README (конфликт D3 2023-11-15 03-13).md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313130362d35332d300a'\n    ],\n    [\n      'Архив/README.md',\n...\n    [\n+     'Архив/todo.md',\n+     'd0bcd0bed0bbd0bed0bad0be20313130362d332d300ad0b2d181d182d180d0b5d187d0b020313130362d332d310ad0bfd0bed0b7d0b6d0b520313130362d332d320ad0bfd0bed0b7d0b6d0b520313130362d332d330a'\n+   ],\n+   [\n+     'Дневник.md',\n+     'd0bfd0bed0b7d0b6d0b520313130362d33352d300a'\n+   ],\n+   [\n      'Ёлка.md',\n      'd0bfd0bed0b7d0b6d0b520313130362d32352d300ad18fd0b1d0bbd0bed0bad0b820313130362d32352d310ad18fd0b1d0bbd0bed0bad0b820313130362d32352d320ad185d0bbd0b5d0b120313130362d32352d330a'\n    ],\n    [\n      'Заметка (конфликт D1 2023-11-15 03-13).md',\n...\n    [\n+     'Заметка (конфликт D2 2023-11-15 03-13).md',\n+     'd0b2d0bed0bfd180d0bed18120313130362d35362d300ad0b2d0bed0bfd180d0bed18120313130362d35362d310ad0b8d0b4d0b5d18f20313130362d35362d320a'\n+   ],\n+   [\n      'Заметка.md',\n      'd181d18bd18020313130362d302d300ad0b2d0b0d0b6d0bdd0be20313130362d302d310ad18fd0b1d0bbd0bed0bad0b820313130362d302d320a'\n    ],\n    [\n      'Идеи.md',\n...\n    [\n+     'Проекты/йога.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313130362d35302d300ad181d18bd18020313130362d35302d310a'\n+   ],\n+   [\n+     'Проекты/Сцена 1.md',\n+     'd181d18bd18020313130362d31362d300ad18fd0b1d0bbd0bed0bad0b820313130362d31362d310ad0b8d0b4d0b5d18f20313130362d31362d320a'\n+   ],\n+   [\n      'Проекты/notes (конфликт D2 2023-11-15 03-13).txt',\n      'd0b8d0b4d0b5d18f20313130362d34312d300ad185d0bbd0b5d0b120313130362d34312d310ad181d18bd18020313130362d34312d320ad181d0b4d0b5d0bbd0b0d0bdd0be20313130362d34312d330a'\n    ],\n    [\n      'Проекты/notes.txt',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/notes.txt",
+      "text": "идея 1106-41-0\nхлеб 1106-41-1\nсыр 1106-41-2\nсделано 1106-41-3\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Заметка.md",
+      "text": "вопрос 1106-56-0\nвопрос 1106-56-1\nидея 1106-56-2\n"
+    },
+    {
+      "device": "D3",
+      "action": "delete",
+      "path": "Архив/план.md"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    }
+  ]
+}

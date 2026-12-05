@@ -1,0 +1,50 @@
+{
+  "seed": 1340,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Ёлка.md',\n      'd0bfd0bed0b7d0b6d0b520313334302d322d300ad0b2d181d182d180d0b5d187d0b020313334302d322d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313334302d322d320ad0bcd0bed0bbd0bed0bad0be20313334302d322d330a'\n    ],\n    [\n+     'Архив/Заметка (конфликт D3 2023-11-15 03-13).md',\n+     'd0bcd0bed0bbd0bed0bad0be20313334302d33312d300a'\n+   ],\n+   [\n      'Архив/Заметка.md',\n      'd0bcd0bed0bbd0bed0bad0be20313334302d35312d300ad0bfd0bed0b7d0b6d0b520313334302d35312d310ad0bcd0bed0bbd0bed0bad0be20313334302d35312d320a'\n    ],\n    [\n      'Архив/йога.md',\n...\n    [\n+     'Идеи (конфликт D3 2023-11-15 03-13).md',\n+     'd0b2d0b0d0b6d0bdd0be20313334302d34322d300ad0bfd0bed0b7d0b6d0b520313334302d34322d310ad0bfd0bed0b7d0b6d0b520313334302d34322d320ad0bcd0bed0bbd0bed0bad0be20313334302d34322d330a'\n+   ],\n+   [\n      'Идеи.md',\n      'd0b2d0bed0bfd180d0bed18120313334302d342d300ad0b2d0b0d0b6d0bdd0be20313334302d342d310ad0bcd0bed0bbd0bed0bad0be20313334302d342d320a'\n    ],\n    [\n      'йога.md',\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Архив/Заметка.md",
+      "text": "молоко 1340-20-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Архив/notes.txt",
+      "text": "встреча 1340-24-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/заметка.md",
+      "text": "молоко 1340-31-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Ёлка.md",
+      "text": "молоко 1340-32-0\nсделано 1340-32-1\nидея 1340-32-2\nвстреча 1340-32-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "crash"
+    }
+  ]
+}

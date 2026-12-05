@@ -1,0 +1,25 @@
+{
+  "seed": 15,
+  "error": "потеряна строка \"идея 15-4-0\" из текста \"идея 15-4-0\\n\": expected false to be true // Object.is equality",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Сцена 1.md",
+      "text": "идея 15-4-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "offline"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "delete",
+      "path": "Сцена 1.md"
+    }
+  ]
+}

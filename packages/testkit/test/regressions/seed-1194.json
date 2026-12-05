@@ -1,0 +1,32 @@
+{
+  "seed": 1194,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n+     'Архив-14/йога.md',\n+     'd0bcd0bed0bbd0bed0bad0be20313139342d382d300ad0bcd0bed0bbd0bed0bad0be20313139342d382d310ad0b2d0b0d0b6d0bdd0be20313139342d382d320a'\n+   ],\n+   [\n      'Архив-27/план.md',\n      'd0b2d0b0d0b6d0bdd0be20313139342d32312d300ad18fd0b1d0bbd0bed0bad0b820313139342d32312d310ad0b2d0b0d0b6d0bdd0be20313139342d32312d320ad185d0bbd0b5d0b120313139342d32312d330a'\n    ],\n    [\n      'Архив/Дневник.md',\n...\n    [\n+     'Проекты/Дневник.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313139342d31352d300ad0b2d181d182d180d0b5d187d0b020313139342d31352d310a'\n+   ],\n+   [\n      'Проекты/Идеи.md',\n      'd0bcd0bed0bbd0bed0bad0be20313139342d33392d300ad185d0bbd0b5d0b120313139342d33392d310a'\n    ],\n    [\n      'Проекты/йога.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "rename",
+      "path": "Проекты/Ёлка.md",
+      "to": "Сцена 1.md"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Заметка.md",
+      "text": "сделано 1194-6-0\nсыр 1194-6-1\nпозже 1194-6-2\n"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/план.md",
+      "text": "важно 1194-21-0\nяблоки 1194-21-1\nважно 1194-21-2\nхлеб 1194-21-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

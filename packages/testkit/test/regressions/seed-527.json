@@ -1,0 +1,28 @@
+{
+  "seed": 527,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник.md',\n      'd185d0bbd0b5d0b1203532372d32382d300a'\n    ],\n...\n    [\n-     'Проекты/data.json',\n-     'd185d0bbd0b5d0b1203532372d31322d300a'\n-   ],\n-   [\n      'Проекты/README.md',\n      'd0bcd0bed0bbd0bed0bad0be203532372d34322d300a'\n    ],\n    [\n      'data.json',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Проекты/data.json",
+      "text": "хлеб 527-12-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "rename",
+      "path": "Проекты/data.json",
+      "to": "Проекты/заметка.md"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Проекты/Заметка.md",
+      "text": "сыр 527-53-0\nидея 527-53-1\nвопрос 527-53-2\nмолоко 527-53-3\n"
+    }
+  ]
+}

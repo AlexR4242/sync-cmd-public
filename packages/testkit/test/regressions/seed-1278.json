@@ -1,0 +1,32 @@
+{
+  "seed": 1278,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-28/Ёлка.md',\n      'd0bcd0bed0bbd0bed0bad0be20313237382d302d300ad0b2d0b0d0b6d0bdd0be20313237382d302d310a'\n    ],\n...\n    [\n-     'Проекты/Ёлка.md',\n-     'd18fd0b1d0bbd0bed0bad0b820313237382d372d300ad0b8d0b4d0b5d18f20313237382d372d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313237382d372d320ad0bfd0bed0b7d0b6d0b520313237382d372d330a'\n-   ],\n-   [\n      'Проекты/заметка (конфликт D1 2023-11-15 03-13).md',\n      'd0bfd0bed0b7d0b6d0b520313237382d33312d300ad18fd0b1d0bbd0bed0bad0b820313237382d33312d310ad0b8d0b4d0b5d18f20313237382d33312d320a'\n    ],\n    [\n      'Проекты/заметка (конфликт D3 2023-11-15 03-13).md',\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/Ёлка.md",
+      "text": "яблоки 1278-7-0\nидея 1278-7-1\nсделано 1278-7-2\nпозже 1278-7-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "заметка.md",
+      "text": "важно 1278-23-0\nсделано 1278-23-1\nмолоко 1278-23-2\nхлеб 1278-23-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Проекты/заметка.md",
+      "text": "яблоки 1278-29-0\nпозже 1278-29-1\n"
+    }
+  ]
+}

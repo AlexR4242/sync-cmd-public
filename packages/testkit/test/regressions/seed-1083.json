@@ -1,0 +1,30 @@
+{
+  "seed": 1083,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n+     'Архив/Ёлка (конфликт D2 2023-11-15 03-13).md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313038332d33322d300ad0b2d0b0d0b6d0bdd0be20313038332d33322d310ad181d18bd18020313038332d33322d320a'\n+   ],\n+   [\n      'Архив/Ёлка.md',\n      'd181d18bd18020313038332d33352d300ad0bcd0bed0bbd0bed0bad0be20313038332d33352d310ad18fd0b1d0bbd0bed0bad0b820313038332d33352d320a'\n    ],\n    [\n      'Архив/notes.txt',\n...\n    [\n+     'Ёлка.md',\n+     'd0b2d0bed0bfd180d0bed18120313038332d32352d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313038332d32352d310a'\n+   ],\n+   [\n      'заметка.md',\n      'd181d18bd18020313038332d35382d300ad185d0bbd0b5d0b120313038332d35382d310ad18fd0b1d0bbd0bed0bad0b820313038332d35382d320a'\n    ],\n    [\n      'Идеи.md',\n...\n    [\n+     'йога.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313038332d34392d300ad185d0bbd0b5d0b120313038332d34392d310ad181d18bd18020313038332d34392d320ad0bcd0bed0bbd0bed0bad0be20313038332d34392d330a'\n+   ],\n+   [\n      'план.md',\n      'd0b2d181d182d180d0b5d187d0b020313038332d31372d300ad181d18bd18020313038332d31372d310a'\n    ],\n    [\n      'Проекты-33/todo.md',\n...\n    [\n+     'Проекты-40/йога.md',\n+     'd0b2d0bed0bfd180d0bed18120313038332d33392d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313038332d33392d310a'\n+   ],\n+   [\n      'Проекты-46/план.md',\n      'd0b8d0b4d0b5d18f20313038332d31332d300ad0bcd0bed0bbd0bed0bad0be20313038332d31332d310ad0b2d0b0d0b6d0bdd0be20313038332d31332d320a'\n    ],\n    [\n      'Проекты-53/заметка.md',\n...\n    [\n+     'Проекты/Дневник.md',\n+     'd185d0bbd0b5d0b120313038332d34322d300ad0b2d0bed0bfd180d0bed18120313038332d34322d310a'\n+   ],\n+   [\n+     'Проекты/notes.txt',\n+     'd185d0bbd0b5d0b120313038332d34382d300ad0b2d0bed0bfd180d0bed18120313038332d34382d310a'\n+   ],\n+   [\n      'Сцена 1.md',\n      'd0bcd0bed0bbd0bed0bad0be20313038332d35312d300ad0b8d0b4d0b5d18f20313038332d35312d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313038332d35312d320ad0b2d181d182d180d0b5d187d0b020313038332d35312d330a'\n    ],\n    [\n      'data (конфликт D2 2023-11-15 03-13).json',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/notes.txt",
+      "text": "хлеб 1083-48-0\nвопрос 1083-48-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "йога.md",
+      "text": "яблоки 1083-49-0\nхлеб 1083-49-1\nсыр 1083-49-2\nмолоко 1083-49-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    }
+  ]
+}

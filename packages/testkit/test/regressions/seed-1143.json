@@ -1,0 +1,30 @@
+{
+  "seed": 1143,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник.md',\n      'd0bfd0bed0b7d0b6d0b520313134332d31382d300a'\n    ],\n...\n    [\n+     'Архив/todo (конфликт D2 2023-11-15 03-13).md',\n+     'd185d0bbd0b5d0b120313134332d35362d300ad0b2d0bed0bfd180d0bed18120313134332d35362d310ad0b2d0bed0bfd180d0bed18120313134332d35362d320a'\n+   ],\n+   [\n      'Архив/todo.md',\n      'd0b2d0b0d0b6d0bdd0be20313134332d33362d300a'\n    ],\n    [\n+     'Идеи (конфликт D2 2023-11-15 03-13).md',\n+     'd185d0bbd0b5d0b120313134332d32332d300ad0b2d0bed0bfd180d0bed18120313134332d32332d310ad0bfd0bed0b7d0b6d0b520313134332d32332d320a'\n+   ],\n+   [\n      'Идеи.md',\n      'd0b8d0b4d0b5d18f20313134332d302d300ad0b2d181d182d180d0b5d187d0b020313134332d31312d300ad0b2d181d182d180d0b5d187d0b020313134332d31312d310ad0bcd0bed0bbd0bed0bad0be20313134332d31312d320a'\n    ],\n    [\n+     'Проекты-17/план.md',\n+     'd0b2d0bed0bfd180d0bed18120313134332d31302d300ad0b2d0bed0bfd180d0bed18120313134332d31302d310ad0b2d0b0d0b6d0bdd0be20313134332d31302d320ad0bcd0bed0bbd0bed0bad0be20313134332d31302d330a'\n+   ],\n+   [\n+     'Проекты-4/Ёлка.md',\n+     'd0b8d0b4d0b5d18f20313134332d332d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313134332d332d310a'\n+   ],\n+   [\n      'Проекты-58/Ёлка.md',\n      'd0b2d0b0d0b6d0bdd0be20313134332d32302d300a'\n    ],\n    [\n      'Проекты-58/план.md',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Архив/йога.md",
+      "text": "молоко 1143-46-0\nсделано 1143-46-1\nпозже 1143-46-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Архив/todo.md",
+      "text": "хлеб 1143-56-0\nвопрос 1143-56-1\nвопрос 1143-56-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

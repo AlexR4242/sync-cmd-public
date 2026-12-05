@@ -1,0 +1,28 @@
+{
+  "seed": 599,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник.md',\n      'd18fd0b1d0bbd0bed0bad0b8203539392d33312d300ad0bcd0bed0bbd0bed0bad0be203539392d33312d310a'\n    ],\n...\n    [\n-     'Архив/Ёлка.md',\n-     'd0bfd0bed0b7d0b6d0b5203539392d322d300ad0b2d181d182d180d0b5d187d0b0203539392d322d310a'\n-   ],\n-   [\n      'Архив/заметка.md',\n      'd0bcd0bed0bbd0bed0bad0be203539392d35302d300a'\n    ],\n    [\n      'Архив/Сцена 1.md',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Архив/Ёлка.md",
+      "text": "позже 599-2-0\nвстреча 599-2-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "rename",
+      "path": "Архив/Ёлка.md",
+      "to": "заметка.md"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Заметка.md",
+      "text": "молоко 599-56-0\nидея 599-56-1\n"
+    }
+  ]
+}

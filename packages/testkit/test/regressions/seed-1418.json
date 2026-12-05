@@ -1,0 +1,44 @@
+{
+  "seed": 1418,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник (конфликт D2 2023-11-15 03-13).md',\n      'd185d0bbd0b5d0b120313431382d33342d300a'\n    ],\n...\n    [\n+     'заметка (конфликт D3 2023-11-15 03-13).md',\n+     'd0b8d0b4d0b5d18f20313431382d31302d300a'\n+   ],\n+   [\n      'заметка.md',\n      'd0b2d181d182d180d0b5d187d0b020313431382d31382d300a'\n    ],\n    [\n      'Идеи.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Заметка.md",
+      "text": "идея 1418-10-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Архив/план.md",
+      "text": "идея 1418-16-0\nмолоко 1418-16-1\nмолоко 1418-16-2\nхлеб 1418-16-3\n"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "заметка.md",
+      "text": "встреча 1418-18-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    }
+  ]
+}

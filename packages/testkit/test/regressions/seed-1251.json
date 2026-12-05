@@ -1,0 +1,32 @@
+{
+  "seed": 1251,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-43/йога.md',\n      'd0bfd0bed0b7d0b6d0b520313235312d31332d300ad0b2d0bed0bfd180d0bed18120313235312d31332d310ad0b2d181d182d180d0b5d187d0b020313235312d31332d320a'\n    ],\n...\n    [\n+     'Архив/Сцена 1.md',\n+     'd185d0bbd0b5d0b120313235312d32382d300ad0b8d0b4d0b5d18f20313235312d32382d310a'\n+   ],\n+   [\n      'Архив/data.json',\n      'd0b2d181d182d180d0b5d187d0b020313235312d322d300ad0b2d0bed0bfd180d0bed18120313235312d322d310a'\n    ],\n    [\n+     'Архив/todo.md',\n+     'd0b2d0bed0bfd180d0bed18120313235312d33372d300ad181d18bd18020313235312d33372d310ad0bcd0bed0bbd0bed0bad0be20313235312d33372d320a'\n+   ],\n+   [\n      'Ёлка.md',\n      'd0bfd0bed0b7d0b6d0b520313235312d35342d300ad185d0bbd0b5d0b120313235312d35342d310ad181d18bd18020313235312d35342d320ad18fd0b1d0bbd0bed0bad0b820313235312d35342d330a'\n    ],\n    [\n      'Заметка (конфликт D3 2023-11-15 03-13).md',\n...\n    [\n+     'Идеи.md',\n+     'd0b8d0b4d0b5d18f20313235312d32332d300a'\n+   ],\n+   [\n      'план.md',\n      'd0bcd0bed0bbd0bed0bad0be20313235312d33352d300a'\n    ],\n    [\n+     'Проекты/Дневник.md',\n+     'd0b2d0b0d0b6d0bdd0be20313235312d33302d300ad0b2d181d182d180d0b5d187d0b020313235312d33302d310a'\n+   ],\n+   [\n      'Проекты/Ёлка.md',\n      'd0b2d0b0d0b6d0bdd0be20313235312d352d300a'\n    ],\n    [\n      'Проекты/Заметка.md',\n...\n      'data.json',\n+     'd0b8d0b4d0b5d18f20313235312d31382d300ad0b8d0b4d0b5d18f20313235312d31382d310ad0b2d181d182d180d0b5d187d0b020313235312d31382d320ad0bfd0bed0b7d0b6d0b520313235312d31382d330ad0bfd0bed0b7d0b6d0b520313235312d33382d300ad0b2d0bed0bfd180d0bed18120313235312d33382d310ad0b8d0b4d0b5d18f20313235312d33382d320ad185d0bbd0b5d0b120313235312d33382d330a'\n-     'd0b8d0b4d0b5d18f20313235312d31382d300ad0b8d0b4d0b5d18f20313235312d31382d310ad0b2d181d182d180d0b5d187d0b020313235312d31382d320ad0bfd0bed0b7d0b6d0b520313235312d31382d330a'\n    ],\n    [\n      'README.md',\n      'd181d18bd18020313235312d302d300ad185d0bbd0b5d0b120313235312d302d310ad0b2d181d182d180d0b5d187d0b020313235312d302d320ad0b8d0b4d0b5d18f20313235312d302d330a'\n    ],\n+   [\n+     'todo.md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313235312d33312d300ad0b2d0b0d0b6d0bdd0be20313235312d33312d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313235312d33312d320ad185d0bbd0b5d0b120313235312d33312d330a'\n+   ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Архив/todo.md",
+      "text": "вопрос 1251-37-0\nсыр 1251-37-1\nмолоко 1251-37-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "crash"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "flaky"
+    }
+  ]
+}

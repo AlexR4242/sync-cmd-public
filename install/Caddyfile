@@ -1,0 +1,21 @@
+{
+	on_demand_tls {
+		ask http://server:8080/tls/allow
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	header ?Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 8MB
+	}
+	reverse_proxy server:8080
+	encode gzip zstd
+}
+
+http:// {
+	reverse_proxy server:8080
+}

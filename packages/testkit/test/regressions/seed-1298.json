@@ -1,0 +1,32 @@
+{
+  "seed": 1298,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Заметка (конфликт D3 2023-11-15 03-13).md',\n      'd18fd0b1d0bbd0bed0bad0b820313239382d332d300a'\n    ],\n...\n    [\n+     'Архив/Идеи.md',\n+     'd185d0bbd0b5d0b120313239382d32352d300ad0bfd0bed0b7d0b6d0b520313239382d32352d310a'\n+   ],\n+   [\n      'Архив/йога (конфликт D3 2023-11-15 03-13).md',\n      'd0bfd0bed0b7d0b6d0b520313239382d33392d300a'\n    ],\n    [\n      'Архив/йога.md',\n...\n    [\n+     'Архив/план (конфликт D2 2023-11-15 03-13).md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313239382d352d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313239382d352d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313239382d352d320a'\n+   ],\n+   [\n      'Архив/Сцена 1.md',\n      'd0b8d0b4d0b5d18f20313239382d34382d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313239382d34382d310a'\n    ],\n    [\n      'Архив/data.json',\n...\n    [\n+     'Архив/todo.md',\n+     'd0bfd0bed0b7d0b6d0b520313239382d31322d300ad18fd0b1d0bbd0bed0bad0b820313239382d31322d310a'\n+   ],\n+   [\n+     'Дневник.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313239382d31382d300ad0b2d0bed0bfd180d0bed18120313239382d31382d310ad185d0bbd0b5d0b120313239382d31382d320ad185d0bbd0b5d0b120313239382d31382d330a'\n+   ],\n+   [\n      'Ёлка (конфликт D3 2023-11-15 03-13).md',\n      'd0b2d181d182d180d0b5d187d0b020313239382d34322d300a'\n    ],\n    [\n      'Ёлка.md',\n...\n    [\n+     'йога.md',\n+     'd0b8d0b4d0b5d18f20313239382d35332d300ad18fd0b1d0bbd0bed0bad0b820313239382d35332d310a'\n+   ],\n+   [\n      'Проекты/Заметка.md',\n      'd0bfd0bed0b7d0b6d0b520313239382d32302d300ad18fd0b1d0bbd0bed0bad0b820313239382d32302d310ad0b8d0b4d0b5d18f20313239382d32302d320a'\n    ],\n    [\n      'Проекты/Идеи (конфликт D2 2023-11-15 03-13).md',\n...\n    [\n+     'Проекты/план.md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313239382d35312d300ad0b8d0b4d0b5d18f20313239382d35312d310ad0bcd0bed0bbd0bed0bad0be20313239382d35312d320a'\n+   ],\n+   [\n+     'Проекты/Сцена 1 (конфликт D2 2023-11-15 03-13).md',\n+     'd18fd0b1d0bbd0bed0bad0b820313239382d35322d300ad0b8d0b4d0b5d18f20313239382d35322d310a'\n+   ],\n+   [\n      'Проекты/Сцена 1.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313239382d31362d300a'\n    ],\n    [\n+     'Проекты/notes.txt',\n+     'd0b2d181d182d180d0b5d187d0b020313239382d34312d300ad185d0bbd0b5d0b120313239382d34312d310ad18fd0b1d0bbd0bed0bad0b820313239382d34312d320a'\n+   ],\n+   [\n      'Проекты/README (конфликт D2 2023-11-15 03-13).md',\n      'd0b2d181d182d180d0b5d187d0b020313239382d34362d300ad18fd0b1d0bbd0bed0bad0b820313239382d34362d310ad0bfd0bed0b7d0b6d0b520313239382d34362d320ad0b8d0b4d0b5d18f20313239382d34362d330a'\n    ],\n    [\n      'Проекты/README.md',\n...\n    [\n+     'data.json',\n+     'd0bfd0bed0b7d0b6d0b520313239382d33352d300a'\n+   ],\n+   [\n      'notes.txt',\n      'd18fd0b1d0bbd0bed0bad0b820313239382d33372d300ad181d18bd18020313239382d33372d310a'\n    ],\n    [\n+     'README.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313239382d31352d300ad18fd0b1d0bbd0bed0bad0b820313239382d31352d310a'\n+   ],\n+   [\n+     'todo (конфликт D2 2023-11-15 03-13).md',\n+     'd18fd0b1d0bbd0bed0bad0b820313239382d31392d300ad185d0bbd0b5d0b120313239382d31392d310ad0b2d0b0d0b6d0bdd0be20313239382d31392d320ad181d0b4d0b5d0bbd0b0d0bdd0be20313239382d31392d330a'\n+   ],\n+   [\n      'todo.md',\n      'd18fd0b1d0bbd0bed0bad0b820313239382d392d300ad181d18bd18020313239382d392d310ad0b8d0b4d0b5d18f20313239382d392d320a'\n    ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Архив/Идеи.md",
+      "text": "хлеб 1298-25-0\nпозже 1298-25-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "йога.md",
+      "text": "идея 1298-53-0\nяблоки 1298-53-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Сцена 1.md",
+      "text": "яблоки 1298-54-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    }
+  ]
+}

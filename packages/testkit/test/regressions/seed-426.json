@@ -1,0 +1,32 @@
+{
+  "seed": 426,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-5/йога.md',\n      'd0b8d0b4d0b5d18f203432362d322d300ad18fd0b1d0bbd0bed0bad0b8203432362d322d310ad185d0bbd0b5d0b1203432362d322d320a'\n    ],\n...\n      'Проекты/README.md',\n+     'd0bcd0bed0bbd0bed0bad0be203432362d34352d300ad0b2d0bed0bfd180d0bed181203432362d34352d310ad181d0b4d0b5d0bbd0b0d0bdd0be203432362d34352d320ad18fd0b1d0bbd0bed0bad0b8203432362d34352d330a'\n-     'd0b2d181d182d180d0b5d187d0b0203432362d32312d300ad0b2d0bed0bfd180d0bed181203432362d32312d310ad181d0b4d0b5d0bbd0b0d0bdd0be203432362d32312d320ad0b2d0b0d0b6d0bdd0be203432362d32312d330a'\n    ],\n    [\n      'Сцена 1 (конфликт D2 2023-11-15 03-13).md',\n      'd0bfd0bed0b7d0b6d0b5203432362d34322d300ad0bcd0bed0bbd0bed0bad0be203432362d34322d310ad0bfd0bed0b7d0b6d0b5203432362d34322d320a'\n    ],\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Проекты/README.md",
+      "text": "встреча 426-21-0\nвопрос 426-21-1\nсделано 426-21-2\nважно 426-21-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Проекты/README.md",
+      "text": "молоко 426-45-0\nвопрос 426-45-1\nсделано 426-45-2\nяблоки 426-45-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Сцена 1.md",
+      "text": "молоко 426-47-0\nсыр 426-47-1\nвопрос 426-47-2\nсыр 426-47-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "crash"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "seed": 4,
+  "error": "потеряна строка \"яблоки 4-23-0\" из текста \"яблоки 4-23-0\\nвстреча 4-23-1\\n\": expected false to be true // Object.is equality",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Архив/заметка.md",
+      "text": "вопрос 4-45-0\nвопрос 4-45-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Архив/Заметка.md",
+      "text": "хлеб 4-55-0\nвстреча 4-55-1\nсделано 4-55-2\nвопрос 4-55-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/notes.txt",
+      "text": "идея 4-56-0\n"
+    }
+  ]
+}

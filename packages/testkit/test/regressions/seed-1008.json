@@ -1,0 +1,30 @@
+{
+  "seed": 1008,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-59/Ёлка.md',\n      'd0b8d0b4d0b5d18f20313030382d32342d300a'\n    ],\n...\n    [\n-     'Архив/Идеи.md',\n-     'd0bcd0bed0bbd0bed0bad0be20313030382d34352d300ad0bfd0bed0b7d0b6d0b520313030382d34352d310ad0b8d0b4d0b5d18f20313030382d34352d320ad0b8d0b4d0b5d18f20313030382d34352d330a'\n-   ],\n-   [\n-     'Архив/Сцена 1.md',\n-     'd0b2d181d182d180d0b5d187d0b020313030382d33372d300ad18fd0b1d0bbd0bed0bad0b820313030382d33372d310ad0b2d181d182d180d0b5d187d0b020313030382d33372d320ad185d0bbd0b5d0b120313030382d33372d330a'\n-   ],\n-   [\n-     'Архив/todo (конфликт D1 2023-11-15 03-13).md',\n-     'd0b2d0bed0bfd180d0bed18120313030382d35302d300ad0b2d0b0d0b6d0bdd0be20313030382d35302d310ad18fd0b1d0bbd0bed0bad0b820313030382d35302d320ad0b2d0b0d0b6d0bdd0be20313030382d35302d330a'\n-   ],\n-   [\n      'Ёлка (конфликт D2 2023-11-15 03-13).md',\n      'd185d0bbd0b5d0b120313030382d32322d300a'\n    ],\n    [\n      'Ёлка.md',\n...\n    [\n-     'йога.md',\n-     'd181d0b4d0b5d0bbd0b0d0bdd0be20313030382d33362d300ad181d18bd18020313030382d33362d310ad0bcd0bed0bbd0bed0bad0be20313030382d33362d320ad0bcd0bed0bbd0bed0bad0be20313030382d33362d330a'\n-   ],\n-   [\n-     'план (конфликт D1 2023-11-15 03-13).md',\n-     'd0b8d0b4d0b5d18f20313030382d33332d300ad0bcd0bed0bbd0bed0bad0be20313030382d33332d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313030382d33332d320a'\n-   ],\n-   [\n      'план.md',\n      'd0b2d181d182d180d0b5d187d0b020313030382d31302d300ad18fd0b1d0bbd0bed0bad0b820313030382d31302d310a'\n    ],\n    [\n      'Проекты/Ёлка.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "йога.md",
+      "text": "сделано 1008-36-0\nсыр 1008-36-1\nмолоко 1008-36-2\nмолоко 1008-36-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/Сцена 1.md",
+      "text": "встреча 1008-37-0\nяблоки 1008-37-1\nвстреча 1008-37-2\nхлеб 1008-37-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    }
+  ]
+}

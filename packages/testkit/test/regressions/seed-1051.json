@@ -1,0 +1,30 @@
+{
+  "seed": 1051,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-33/notes.txt',\n      'd0b2d181d182d180d0b5d187d0b020313035312d32322d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313035312d32322d310ad0b8d0b4d0b5d18f20313035312d32322d320ad0b2d181d182d180d0b5d187d0b020313035312d32322d330ad0b8d0b4d0b5d18f20313035312d33322d300a'\n    ],\n...\n    [\n+     'Архив/notes (конфликт D2 2023-11-15 03-13).txt',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313035312d31342d300a'\n+   ],\n+   [\n      'Архив/notes.txt',\n      'd18fd0b1d0bbd0bed0bad0b820313035312d34302d300ad0bcd0bed0bbd0bed0bad0be20313035312d34302d310a'\n    ],\n    [\n      'Заметка.md',\n...\n    [\n+     'Идеи.md',\n+     'd0b2d0bed0bfd180d0bed18120313035312d33352d300ad185d0bbd0b5d0b120313035312d33352d310a'\n+   ],\n+   [\n+     'Проекты-51/заметка.md',\n+     'd0b2d181d182d180d0b5d187d0b020313035312d312d300ad181d18bd18020313035312d312d310ad0b2d0bed0bfd180d0bed18120313035312d312d320ad181d0b4d0b5d0bbd0b0d0bdd0be20313035312d312d330a'\n+   ],\n+   [\n+     'Проекты-51/Идеи.md',\n+     'd0b2d0bed0bfd180d0bed18120313035312d31322d300a'\n+   ],\n+   [\n+     'Проекты-51/йога.md',\n+     'd0b2d0bed0bfd180d0bed18120313035312d33312d300ad0bfd0bed0b7d0b6d0b520313035312d33312d310ad185d0bbd0b5d0b120313035312d33312d320a'\n+   ],\n+   [\n+     'Проекты-51/README.md',\n+     'd185d0bbd0b5d0b120313035312d32302d300ad0b8d0b4d0b5d18f20313035312d32302d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313035312d32302d320ad0b2d0bed0bfd180d0bed18120313035312d32302d330a'\n+   ],\n+   [\n      'Проекты-53/Ёлка.md',\n      'd0bcd0bed0bbd0bed0bad0be20313035312d35302d300ad181d18bd18020313035312d35302d310ad0b2d181d182d180d0b5d187d0b020313035312d35302d320ad0bcd0bed0bbd0bed0bad0be20313035312d35302d330a'\n    ],\n    [\n      'Проекты-53/заметка.md',\n...\n    [\n+     'README.md',\n+     'd0b8d0b4d0b5d18f20313035312d32382d300ad0bcd0bed0bbd0bed0bad0be20313035312d32382d310a'\n+   ],\n+   [\n      'todo.md',\n      'd0bfd0bed0b7d0b6d0b520313035312d302d300a'\n    ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Идеи.md",
+      "text": "хлеб 1051-11-0\nвстреча 1051-11-1\nяблоки 1051-11-2\nсыр 1051-11-3\n"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Проекты/Идеи.md",
+      "text": "вопрос 1051-12-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "stable"
+    }
+  ]
+}

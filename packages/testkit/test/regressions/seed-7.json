@@ -1,0 +1,38 @@
+{
+  "seed": 7,
+  "error": "потеряна строка \"сыр 7-42-0\" из текста \"сыр 7-42-0\\nидея 7-42-1\\nсыр 7-42-2\\nпозже \": expected false to be true // Object.is equality",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "offline"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Заметка.md",
+      "text": "сыр 7-42-0\nидея 7-42-1\nсыр 7-42-2\nпозже 7-42-3\n"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/Сцена 1.md",
+      "text": "позже 7-48-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "renameDir",
+      "path": "Архив",
+      "to": "Архив-51"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "заметка.md",
+      "text": "яблоки 7-53-0\nпозже 7-53-1\n"
+    }
+  ]
+}

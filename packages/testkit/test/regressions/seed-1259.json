@@ -1,0 +1,30 @@
+{
+  "seed": 1259,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник.md',\n      'd0bfd0bed0b7d0b6d0b520313235392d32392d300ad185d0bbd0b5d0b120313235392d32392d310ad0b8d0b4d0b5d18f20313235392d32392d320a'\n    ],\n...\n    [\n+     'Архив/план.md',\n+     'd0bfd0bed0b7d0b6d0b520313235392d31342d300a'\n+   ],\n+   [\n      'Архив/Сцена 1.md',\n      'd18fd0b1d0bbd0bed0bad0b820313235392d32332d300ad0b2d181d182d180d0b5d187d0b020313235392d32332d310a'\n    ],\n    [\n      'Архив/data.json',\n...\n    [\n+     'заметка.md',\n+     'd0b8d0b4d0b5d18f20313235392d322d300ad18fd0b1d0bbd0bed0bad0b820313235392d322d310a'\n+   ],\n+   [\n      'Заметка.md',\n      'd0bcd0bed0bbd0bed0bad0be20313235392d33312d300a'\n    ],\n    [\n      'йога (конфликт D3 2023-11-15 03-13).md',\n...\n    [\n+     'Проекты/todo (конфликт D2 2023-11-15 03-13) 2.md',\n+     'd181d18bd18020313235392d332d300ad0b2d0bed0bfd180d0bed18120313235392d332d310ad0b8d0b4d0b5d18f20313235392d332d320a'\n-     'Проекты/README.md',\n-     'd0bcd0bed0bbd0bed0bad0be20313235392d31382d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313235392d31382d310a'\n    ],\n    [\n+     'Проекты/todo (конфликт D2 2023-11-15 03-13).md',\n-     'Проекты/todo (конфликт D2 2023-11-15 03-13) 2.md',\n      'd181d18bd18020313235392d332d300ad0b2d0bed0bfd180d0bed18120313235392d332d310ad0b8d0b4d0b5d18f20313235392d332d320a'\n    ],\n    [\n      'data.json',\n      'd0b2d181d182d180d0b5d187d0b020313235392d34322d300ad0b2d0b0d0b6d0bdd0be20313235392d34322d310ad18fd0b1d0bbd0bed0bad0b820313235392d34322d320ad0b8d0b4d0b5d18f20313235392d34322d330a'\n    ],\n+   [\n+     'README.md',\n+     'd0b2d0bed0bfd180d0bed18120313235392d32342d300ad0b2d0b0d0b6d0bdd0be20313235392d32342d310a'\n+   ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Ёлка.md",
+      "text": "хлеб 1259-1-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "заметка.md",
+      "text": "идея 1259-2-0\nяблоки 1259-2-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

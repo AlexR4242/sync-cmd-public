@@ -1,0 +1,32 @@
+{
+  "seed": 61,
+  "error": "устройства D1 и D2 разошлись: expected [ [ …(2) ], …(24) ] to deeply equal [ [ …(2) ], …(23) ]",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Архив/заметка.md",
+      "text": "позже 61-16-0\n"
+    },
+    {
+      "device": "D1",
+      "action": "rename",
+      "path": "Проекты/Ёлка.md",
+      "to": "Проекты/Заметка.md"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/Заметка.md",
+      "text": "яблоки 61-23-0\nважно 61-23-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "offline"
+    }
+  ]
+}

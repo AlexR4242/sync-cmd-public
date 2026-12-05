@@ -1,0 +1,32 @@
+{
+  "seed": 1004,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n-     'Архив/Заметка.md',\n-     'd0bfd0bed0b7d0b6d0b520313030342d34342d300a'\n-   ],\n-   [\n      'Архив/Идеи.md',\n      'd0bfd0bed0b7d0b6d0b520313030342d35352d300ad0bcd0bed0bbd0bed0bad0be20313030342d35352d310a'\n    ],\n    [\n      'Архив/notes (конфликт D3 2023-11-15 03-13).txt',\n...\n    [\n-     'Ёлка.md',\n-     'd0b8d0b4d0b5d18f20313030342d31382d300ad0b2d0b0d0b6d0bdd0be20313030342d31382d310ad0b2d0b0d0b6d0bdd0be20313030342d31382d320a'\n-   ],\n-   [\n      'Заметка.md',\n      'd0b2d0bed0bfd180d0bed18120313030342d34392d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313030342d34392d310a'\n    ],\n    [\n-     'Идеи.md',\n-     'd0b2d0bed0bfd180d0bed18120313030342d362d300ad0b2d0bed0bfd180d0bed18120313030342d362d310a'\n-   ],\n-   [\n-     'план.md',\n-     'd0b2d0bed0bfd180d0bed18120313030342d35302d300ad185d0bbd0b5d0b120313030342d35302d310ad0bcd0bed0bbd0bed0bad0be20313030342d35302d320a'\n-   ],\n-   [\n      'Проекты/заметка (конфликт D3 2023-11-15 03-13).md',\n      'd0b2d0bed0bfd180d0bed18120313030342d34302d300a'\n    ],\n    [\n      'Проекты/заметка.md',\n...\n    [\n-     'Проекты/README.md',\n-     'd0bcd0bed0bbd0bed0bad0be20313030342d302d300ad0b8d0b4d0b5d18f20313030342d302d310ad0b2d0b0d0b6d0bdd0be20313030342d302d320a'\n-   ],\n-   [\n      'Проекты/todo (конфликт D2 2023-11-15 03-13).md',\n      'd181d18bd18020313030342d34352d300a'\n    ],\n    [\n      'Проекты/todo.md',\n...\n    [\n-     'data.json',\n-     'd0b2d0b0d0b6d0bdd0be20313030342d31352d300ad0bcd0bed0bbd0bed0bad0be20313030342d31352d310ad0b8d0b4d0b5d18f20313030342d31352d320a'\n-   ],\n-   [\n      'notes.txt',\n      'd18fd0b1d0bbd0bed0bad0b820313030342d312d300a'\n    ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "data.json",
+      "text": "важно 1004-15-0\nмолоко 1004-15-1\nидея 1004-15-2\n"
+    },
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Проекты/йога.md",
+      "text": "вопрос 1004-17-0\nидея 1004-17-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Идеи.md",
+      "text": "молоко 1004-29-0\n"
+    }
+  ]
+}

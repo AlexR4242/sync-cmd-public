@@ -1,0 +1,56 @@
+name: Сообщение об ошибке
+description: Сообщить о проблеме в сервере, плагине, веб-панели или установщике Sync.CMD
+title: "[Ошибка] "
+labels: ["bug"]
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Версия сервера и плагина
+      description: Посмотреть можно в Obsidian → Настройки → Sync.CMD (строка «Сервер … · плагин …») или командой «sync-cmd status» на сервере.
+      placeholder: "Сервер 0.7.0 · плагин 0.7.0"
+    validations:
+      required: true
+
+  - type: input
+    id: devices
+    attributes:
+      label: Устройства и ОС
+      description: Какие устройства участвуют и на каких версиях ОС и Obsidian.
+      placeholder: "Windows 11 + Android 14"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Что сделали (шаги)
+      description: Опишите по шагам, что именно делали до появления проблемы.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что ожидали
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Что произошло на самом деле
+      description: Если появилось сообщение об ошибке — приведите его целиком.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Журнал
+      description: |
+        На сервере: `sync-cmd logs server` или `sync-cmd logs caddy`.
+        В Obsidian: консоль разработчика (Ctrl+Shift+I / Cmd+Option+I на компьютере).
+        Важно: перед отправкой уберите из логов пароли, токены устройств и секретные ссылки!
+    validations:
+      required: false

@@ -1,0 +1,30 @@
+{
+  "seed": 1098,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-57/Ёлка.md',\n      'd0b2d0b0d0b6d0bdd0be20313039382d35342d300ad18fd0b1d0bbd0bed0bad0b820313039382d35342d310ad0b8d0b4d0b5d18f20313039382d35342d320a'\n    ],\n...\n    [\n+     'Дневник.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313039382d362d300ad18fd0b1d0bbd0bed0bad0b820313039382d362d310ad0b2d0bed0bfd180d0bed18120313039382d362d320ad0bcd0bed0bbd0bed0bad0be20313039382d362d330a'\n+   ],\n+   [\n      'заметка.md',\n      'd0b2d0bed0bfd180d0bed18120313039382d34392d300a'\n    ],\n    [\n+     'Проекты-11/Заметка.md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313039382d322d300ad0bfd0bed0b7d0b6d0b520313039382d322d310ad185d0bbd0b5d0b120313039382d322d320ad0b2d0b0d0b6d0bdd0be20313039382d322d330a'\n+   ],\n+   [\n+     'Проекты-11/йога.md',\n+     'd0b8d0b4d0b5d18f20313039382d31302d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313039382d31302d310ad0b2d0bed0bfd180d0bed18120313039382d31302d320ad181d18bd18020313039382d31302d330a'\n+   ],\n+   [\n      'Проекты-40/Ёлка.md',\n      'd0bfd0bed0b7d0b6d0b520313039382d32302d300ad181d18bd18020313039382d32302d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313039382d32302d320a'\n    ],\n    [\n      'Проекты-40/заметка (коллизия регистра).md',\n...\n    ],\n+   [\n+     'todo.md',\n+     'd185d0bbd0b5d0b120313039382d342d300ad0b8d0b4d0b5d18f20313039382d342d310a'\n+   ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/data.json",
+      "text": "идея 1098-45-0\nвстреча 1098-45-1\nяблоки 1098-45-2\nвопрос 1098-45-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "заметка.md",
+      "text": "вопрос 1098-49-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    }
+  ]
+}

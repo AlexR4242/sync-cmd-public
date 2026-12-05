@@ -1,0 +1,22 @@
+{
+  "seed": 12,
+  "error": "потеряна строка \"идея 12-7-0\" из текста \"идея 12-7-0\\nхлеб 12-7-1\\nхлеб 12-7-2\\n\": expected false to be true // Object.is equality",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Заметка.md",
+      "text": "яблоки 12-46-0\nидея 12-46-1\n"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "заметка.md",
+      "text": "сделано 12-49-0\nсыр 12-49-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    }
+  ]
+}

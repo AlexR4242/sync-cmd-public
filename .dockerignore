@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+.git
+data
+docs
+deploy
+packages/plugin/main.js
+packages/server/public/panel/app.js
+**/*.test.ts
+packages/testkit/test

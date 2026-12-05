@@ -1,0 +1,404 @@
+/*
+ * Время в наших строках: моноширинные цифры и без лигатур.
+ * Шрифты интерфейса бывают с контекстными подстановками — в теме пользователя
+ * «18:38» превращалось в «1:8». tabular-nums заодно убирает дрожание цифр.
+ */
+.synccmd-status, .synccmd-state, .synccmd-modal { font-variant-numeric: tabular-nums; font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0, 'tnum' 1; }
+
+.synccmd-status { cursor: pointer; }
+
+/* Живое редактирование: курсоры соседей (разметка y-codemirror.next; цвет задан inline). */
+.cm-ySelectionCaret { border-left-width: 2px; }
+.cm-ySelectionInfo {
+  opacity: 1 !important;
+  top: -1.3em !important;
+  padding: 0 5px !important;
+  font-family: var(--font-interface) !important;
+  font-size: 0.7em !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  border-radius: 4px 4px 4px 0;
+  pointer-events: none;
+}
+
+/* Настройки плагина: кнопки переносятся по строкам и не выезжают за край узкой панели. */
+.synccmd-info { margin: 0 0 12px; }
+.synccmd-info-name { font-weight: var(--font-semibold); margin-bottom: 2px; }
+.synccmd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.synccmd-actions button { flex: 0 1 auto; }
+/* Поле «Исключения»: подпись сверху, поле на всю ширину — иначе в узком окне название сжимается в столбик. */
+.synccmd-block { padding: 18px 0 0; border-top: 1px solid var(--background-modifier-border); }
+.synccmd-block-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.synccmd-textarea { width: 100%; resize: vertical; font-family: var(--font-monospace); }
+
+/* Живая строка состояния в настройках. */
+.synccmd-state { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: var(--font-ui-small); color: var(--text-muted); }
+.synccmd-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); flex: none; }
+.synccmd-dot.synccmd-ok { background: var(--color-green); }
+.synccmd-dot.synccmd-busy { background: var(--color-blue); animation: synccmd-pulse 1s ease-in-out infinite; }
+.synccmd-dot.synccmd-warn { background: var(--color-orange); }
+.synccmd-dot.synccmd-error { background: var(--color-red); }
+@keyframes synccmd-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+/* Публикация: ссылка с кнопками в одну строку, в узком окне кнопки переносятся. */
+.synccmd-muted { color: var(--text-muted); font-size: var(--font-ui-small); }
+.synccmd-publish-link { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+.synccmd-publish-link input { flex: 1 1 240px; min-width: 0; }
+
+/* окно подключения, открытое ссылкой: куда уйдут заметки (спека публичного релиза 4.4) */
+.synccmd-warning { font-weight: var(--font-semibold); color: var(--text-warning); }
+
+/* Визуальный построчный diff и прокручиваемые списки в модалках. */
+.synccmd-scroll-list { max-height: 45vh; overflow: auto; margin-top: 8px; }
+.synccmd-rule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+  font-size: var(--font-ui-small);
+}
+.synccmd-rule-row > div { min-width: 0; flex: 1 1 auto; }
+.synccmd-rule-row button {
+  flex-shrink: 0;
+  min-height: 28px;
+  height: auto;
+  padding: 2px 10px;
+  font-size: var(--font-ui-small);
+}
+.synccmd-rule-path { font-family: var(--font-monospace); word-break: break-word; }
+
+.synccmd-diff {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  max-height: 42vh;
+  overflow: auto;
+  background: var(--background-primary);
+}
+.synccmd-diff-line { display: flex; gap: 8px; padding: 1px 8px; white-space: pre-wrap; word-break: break-word; }
+.synccmd-diff-line.is-add { background: rgba(46, 160, 67, 0.16); }
+.synccmd-diff-line.is-del { background: rgba(248, 81, 73, 0.16); }
+.synccmd-diff-line.is-skip { color: var(--text-muted); justify-content: center; border-top: 1px dashed var(--background-modifier-border); border-bottom: 1px dashed var(--background-modifier-border); padding: 3px; }
+.synccmd-diff-gutter { color: var(--text-muted); min-width: 2.5em; text-align: right; user-select: none; flex-shrink: 0; }
+.synccmd-diff-text { flex: 1; }
+.synccmd-diff-legend { font-size: var(--font-ui-smaller); color: var(--text-muted); margin: 0 0 6px; }
+
+/* Карточки, статусные чипы, прогресс-бар и callout-баннеры в центре синхронизации и настройках. */
+.synccmd-card {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  padding: 14px 16px;
+  margin: 0 0 14px;
+}
+.synccmd-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.synccmd-hero-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: var(--font-semibold);
+  font-size: var(--font-ui-medium);
+}
+.synccmd-hero-sub {
+  margin-top: 4px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  word-break: break-word;
+}
+.synccmd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.synccmd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+.synccmd-chip.is-accent {
+  border-color: var(--interactive-accent);
+  color: var(--text-normal);
+}
+
+.synccmd-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--background-modifier-border);
+  overflow: hidden;
+  margin: 10px 0 4px;
+}
+.synccmd-progress-fill {
+  height: 100%;
+  background: var(--interactive-accent);
+  border-radius: 999px;
+  transition: width 180ms ease;
+}
+.synccmd-progress-fill.is-indeterminate {
+  width: 35%;
+  animation: synccmd-indeterminate 1.2s ease-in-out infinite;
+}
+@keyframes synccmd-indeterminate {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(300%); }
+}
+
+.synccmd-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: var(--radius-m, 8px);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--interactive-accent);
+  background: var(--background-secondary);
+  margin: 0 0 12px;
+  font-size: var(--font-ui-small);
+}
+.synccmd-callout.is-warn { border-left-color: var(--color-orange); }
+.synccmd-callout.is-error { border-left-color: var(--color-red); }
+.synccmd-callout-text { flex: 1 1 220px; }
+
+.synccmd-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+@media (max-width: 440px) {
+  .synccmd-hub-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.synccmd-hub-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 40px;
+  padding: 8px 12px;
+  white-space: normal;
+  line-height: 1.25;
+  text-align: left;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.synccmd-hub-btn-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.synccmd-hub-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+.synccmd-hub-btn-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.synccmd-hub-btn.mod-cta .synccmd-hub-btn-icon {
+  color: currentColor;
+  opacity: 0.92;
+}
+
+.synccmd-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0 8px;
+}
+.synccmd-section-head h3 { margin: 0; font-size: var(--font-ui-medium); }
+
+.synccmd-item-card {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  padding: 10px 12px;
+  margin: 0 0 8px;
+  background: var(--background-secondary);
+}
+.synccmd-item-card.is-selected { border-color: var(--interactive-accent); }
+.synccmd-item-card.is-recommended { border-color: var(--interactive-accent); }
+.synccmd-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.synccmd-item-title {
+  font-weight: var(--font-semibold);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  word-break: break-word;
+}
+.synccmd-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+.synccmd-inline-error {
+  color: var(--text-error);
+  font-size: var(--font-ui-small);
+  margin: 4px 0 10px;
+}
+.synccmd-inline-ok {
+  color: var(--color-green);
+  font-size: var(--font-ui-small);
+  margin: 4px 0 10px;
+}
+
+.synccmd-pw-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.synccmd-pw-row input { flex: 1 1 auto; min-width: 0; }
+
+.synccmd-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 10px;
+}
+.synccmd-search-input { flex: 1 1 200px; min-width: 0; }
+.synccmd-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+.synccmd-pill-btn {
+  min-height: 28px;
+  height: auto;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: var(--font-ui-small);
+}
+.synccmd-pill-btn.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+.synccmd-btn-sm {
+  min-height: 28px;
+  height: auto;
+  padding: 3px 10px;
+  font-size: var(--font-ui-small);
+}
+
+.synccmd-preview-box {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  padding: 10px 12px;
+  background: var(--background-primary);
+  max-height: 34vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  margin: 8px 0 12px;
+}
+
+.synccmd-nested-settings {
+  margin: 4px 0 12px 10px;
+  padding-left: 14px;
+  border-left: 2px solid var(--background-modifier-border);
+}
+
+.synccmd-disclosure {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  padding: 8px 14px;
+  margin: 12px 0;
+  background: var(--background-primary);
+}
+.synccmd-disclosure > summary {
+  cursor: pointer;
+  font-weight: var(--font-semibold);
+  padding: 4px 0;
+  user-select: none;
+}
+.synccmd-disclosure[open] > summary {
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  padding-bottom: 8px;
+}
+
+.synccmd-danger-zone {
+  margin-top: 20px;
+  border: 1px solid color-mix(in srgb, var(--color-red) 45%, var(--background-modifier-border));
+  border-radius: var(--radius-m, 8px);
+  padding: 12px 16px;
+}
+
+.synccmd-modal .setting-item-control button,
+.synccmd-modal button:not(.synccmd-pill-btn):not(.synccmd-btn-sm):not(.clickable-icon) {
+  min-height: 34px;
+  height: auto;
+  white-space: normal;
+}
+
+.modal.synccmd-modal {
+  width: min(580px, 92vw);
+}
+.modal.synccmd-modal .modal-content {
+  padding-top: 6px;
+}
+
+.synccmd-item-card .setting-item,
+.synccmd-danger-zone .setting-item {
+  border-top: none;
+  padding: 0;
+  gap: 10px;
+}
+.synccmd-item-card .setting-item-info,
+.synccmd-danger-zone .setting-item-info {
+  min-width: 0;
+  padding-right: 4px;
+}
+.synccmd-item-card .setting-item-control {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.synccmd-disclosure .setting-item:first-of-type {
+  border-top: none;
+  padding-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .synccmd-dot.synccmd-busy { animation: none; }
+  .synccmd-progress-fill.is-indeterminate { animation: none; width: 100%; }
+  .synccmd-progress-fill { transition: none; }
+}

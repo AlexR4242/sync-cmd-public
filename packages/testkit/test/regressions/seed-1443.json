@@ -1,0 +1,40 @@
+{
+  "seed": 1443,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-38/Дневник.md',\n      'd0b2d0b0d0b6d0bdd0be20313434332d32372d300ad0bcd0bed0bbd0bed0bad0be20313434332d32372d310ad185d0bbd0b5d0b120313434332d32372d320ad0b2d0b0d0b6d0bdd0be20313434332d32372d330a'\n    ],\n...\n    [\n+     'Идеи (конфликт D3 2023-11-15 03-13).md',\n+     'd0b2d181d182d180d0b5d187d0b020313434332d32322d300ad0b2d0bed0bfd180d0bed18120313434332d32322d310ad181d18bd18020313434332d32322d320ad0b2d0b0d0b6d0bdd0be20313434332d32322d330a'\n+   ],\n+   [\n      'Идеи.md',\n      'd181d18bd18020313434332d312d300ad0bfd0bed0b7d0b6d0b520313434332d312d310ad185d0bbd0b5d0b120313434332d312d320ad181d0b4d0b5d0bbd0b0d0bdd0be20313434332d312d330a'\n    ],\n    [\n      'йога.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/Дневник.md",
+      "text": "важно 1443-27-0\nмолоко 1443-27-1\nхлеб 1443-27-2\nважно 1443-27-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Идеи.md",
+      "text": "встреча 1443-28-0\nидея 1443-28-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Идеи.md",
+      "text": "хлеб 1443-46-0\nсыр 1443-46-1\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "seed": 20,
+  "error": "устройства D1 и D2 разошлись: expected [ …(28) ] to deeply equal [ …(26) ]",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "delete",
+      "path": "Проекты/notes.txt"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/заметка.md",
+      "text": "хлеб 20-47-0\nмолоко 20-47-1\nвстреча 20-47-2\nвстреча 20-47-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Проекты/Заметка.md",
+      "text": "сделано 20-59-0\n"
+    }
+  ]
+}

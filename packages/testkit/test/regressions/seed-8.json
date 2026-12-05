@@ -1,0 +1,26 @@
+{
+  "seed": 8,
+  "error": "потеряна строка \"вопрос 8-39-0\" из текста \"вопрос 8-39-0\\nяблоки 8-39-1\\nмолоко 8-39-\": expected false to be true // Object.is equality",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Архив/Ёлка.md",
+      "text": "вопрос 8-39-0\nяблоки 8-39-1\nмолоко 8-39-2\n"
+    },
+    {
+      "device": "D3",
+      "action": "offline"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/Ёлка.md",
+      "text": "яблоки 8-58-0\nидея 8-58-1\nхлеб 8-58-2\nважно 8-58-3\n"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "seed": 1192,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n-     'Архив-38/заметка.md',\n-     'd185d0bbd0b5d0b120313139322d31302d300ad0bfd0bed0b7d0b6d0b520313139322d31302d310ad18fd0b1d0bbd0bed0bad0b820313139322d31302d320a'\n-   ],\n-   [\n-     'Архив-38/план.md',\n-     'd0b8d0b4d0b5d18f20313139322d312d300ad0b2d0b0d0b6d0bdd0be20313139322d32322d300ad0b2d0bed0bfd180d0bed18120313139322d32322d310ad18fd0b1d0bbd0bed0bad0b820313139322d32322d320a'\n-   ],\n-   [\n      'Архив-43/заметка.md',\n      'd185d0bbd0b5d0b120313139322d31302d300ad0bfd0bed0b7d0b6d0b520313139322d31302d310ad18fd0b1d0bbd0bed0bad0b820313139322d31302d320a'\n    ],\n    [\n      'Архив/план.md',\n...\n    [\n-     'Идеи.md',\n-     'd181d18bd18020313139322d302d300a'\n-   ],\n-   [\n      'Проекты-27/Ёлка.md',\n      'd18fd0b1d0bbd0bed0bad0b820313139322d31372d300ad0b2d181d182d180d0b5d187d0b020313139322d31372d310ad0bcd0bed0bbd0bed0bad0be20313139322d31372d320ad0b8d0b4d0b5d18f20313139322d31372d330a'\n    ],\n    [\n      'Проекты-27/README.md',\n...\n    [\n-     'Проекты/Заметка.md',\n-     'd18fd0b1d0bbd0bed0bad0b820313139322d342d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313139322d342d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313139322d342d320ad0bfd0bed0b7d0b6d0b520313139322d342d330a'\n-   ],\n-   [\n-     'data.json',\n-     'd0b8d0b4d0b5d18f20313139322d33302d300ad185d0bbd0b5d0b120313139322d33302d310ad0b2d0b0d0b6d0bdd0be20313139322d33302d320a'\n-   ],\n-   [\n      'README.md',\n      'd0b2d0b0d0b6d0bdd0be20313139322d35342d300ad0b2d181d182d180d0b5d187d0b020313139322d35342d310ad0b2d0bed0bfd180d0bed18120313139322d35342d320a'\n    ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/notes.txt",
+      "text": "встреча 1192-40-0\nмолоко 1192-40-1\nважно 1192-40-2\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    }
+  ]
+}

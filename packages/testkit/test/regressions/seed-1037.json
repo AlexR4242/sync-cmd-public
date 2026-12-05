@@ -1,0 +1,32 @@
+{
+  "seed": 1037,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n-     'Архив/Ёлка.md',\n-     'd0bfd0bed0b7d0b6d0b520313033372d382d300ad0bfd0bed0b7d0b6d0b520313033372d382d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313033372d382d320ad0b2d181d182d180d0b5d187d0b020313033372d382d330a'\n-   ],\n-   [\n      'Архив/Заметка (конфликт D2 2023-11-15 03-13).md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313033372d32372d300ad185d0bbd0b5d0b120313033372d32372d310ad0b8d0b4d0b5d18f20313033372d32372d320a'\n    ],\n    [\n      'Архив/Заметка.md',\n...\n    [\n-     'Архив/README.md',\n-     'd0b8d0b4d0b5d18f20313033372d32322d300a'\n-   ],\n-   [\n      'Ёлка.md',\n      'd0b2d0b0d0b6d0bdd0be20313033372d34382d300ad0bfd0bed0b7d0b6d0b520313033372d34382d310ad0b2d181d182d180d0b5d187d0b020313033372d34382d320ad0bfd0bed0b7d0b6d0b520313033372d34382d330a'\n    ],\n    [\n      'заметка.md',\n...\n    [\n-     'Проекты/Сцена 1.md',\n-     'd18fd0b1d0bbd0bed0bad0b820313033372d31362d300ad0b2d0b0d0b6d0bdd0be20313033372d31362d310ad0b8d0b4d0b5d18f20313033372d32312d300a'\n-   ],\n-   [\n      'Проекты/notes (конфликт D1 2023-11-15 03-13).txt',\n      'd0b2d0bed0bfd180d0bed18120313033372d33302d300ad185d0bbd0b5d0b120313033372d33302d310ad0b8d0b4d0b5d18f20313033372d33302d320a'\n    ],\n    [\n      'Проекты/notes.txt',\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Проекты/notes.txt",
+      "text": "вопрос 1037-30-0\nхлеб 1037-30-1\nидея 1037-30-2\n"
+    },
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/Заметка.md",
+      "text": "позже 1037-32-0\nважно 1037-32-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Проекты/Заметка.md",
+      "text": "важно 1037-40-0\n"
+    }
+  ]
+}

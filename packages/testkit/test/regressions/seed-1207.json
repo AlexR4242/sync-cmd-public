@@ -1,0 +1,31 @@
+{
+  "seed": 1207,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n+     'Архив-27/план.md',\n+     'd0b2d0b0d0b6d0bdd0be20313230372d32362d300ad18fd0b1d0bbd0bed0bad0b820313230372d32362d310ad0b8d0b4d0b5d18f20313230372d32362d320ad0b2d0bed0bfd180d0bed18120313230372d32362d330a'\n+   ],\n+   [\n+     'Архив-27/notes.txt',\n+     'd0b8d0b4d0b5d18f20313230372d312d300ad181d18bd18020313230372d312d310ad0b2d0b0d0b6d0bdd0be20313230372d312d320a'\n+   ],\n+   [\n      'Архив-7/Ёлка.md',\n      'd181d18bd18020313230372d302d300ad0bfd0bed0b7d0b6d0b520313230372d302d310ad0bcd0bed0bbd0bed0bad0be20313230372d302d320ad181d18bd18020313230372d302d330a'\n    ],\n    [\n+     'Архив/Дневник.md',\n+     'd181d18bd18020313230372d33302d300ad0b2d0bed0bfd180d0bed18120313230372d33302d310ad18fd0b1d0bbd0bed0bad0b820313230372d33302d320ad0bfd0bed0b7d0b6d0b520313230372d33302d330a'\n+   ],\n+   [\n      'Архив/Идеи.md',\n      'd18fd0b1d0bbd0bed0bad0b820313230372d35392d300ad0bfd0bed0b7d0b6d0b520313230372d35392d310a'\n    ],\n    [\n      'Архив/йога.md',\n...\n    [\n+     'Проекты-24/заметка.md',\n+     'd0b8d0b4d0b5d18f20313230372d31342d300ad185d0bbd0b5d0b120313230372d31342d310ad0b2d0b0d0b6d0bdd0be20313230372d31372d300a'\n+   ],\n+   [\n      'Проекты-35/Дневник.md',\n      'd18fd0b1d0bbd0bed0bad0b820313230372d32332d300ad18fd0b1d0bbd0bed0bad0b820313230372d32332d310ad181d18bd18020313230372d32332d320a'\n    ],\n    [\n      'Проекты-35/Заметка.md',\n...\n    [\n+     'Проекты/README.md',\n+     'd0b2d181d182d180d0b5d187d0b020313230372d32382d300ad185d0bbd0b5d0b120313230372d32382d310a'\n+   ],\n+   [\n      'data.json',\n      'd0b2d0b0d0b6d0bdd0be20313230372d33342d300ad0b2d0b0d0b6d0bdd0be20313230372d33342d310ad0b2d181d182d180d0b5d187d0b020313230372d33342d320ad0bcd0bed0bbd0bed0bad0be20313230372d33342d330a'\n    ],\n    [\n      'notes.txt',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Архив/notes.txt",
+      "text": "идея 1207-1-0\nсыр 1207-1-1\nважно 1207-1-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Заметка.md",
+      "text": "хлеб 1207-38-0\nвстреча 1207-38-1\nпозже 1207-38-2\nмолоко 1207-38-3\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "delete",
+      "path": "Архив/data.json"
+    }
+  ]
+}

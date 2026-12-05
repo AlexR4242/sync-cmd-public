@@ -1,0 +1,28 @@
+{
+  "seed": 1185,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/заметка (коллизия регистра).md',\n      'd18fd0b1d0bbd0bed0bad0b820313138352d31382d300ad0b8d0b4d0b5d18f20313138352d31382d310ad0b2d0b0d0b6d0bdd0be20313138352d31382d320ad0b2d0b0d0b6d0bdd0be20313138352d31382d330a'\n    ],\n...\n    [\n+     'йога.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313138352d32382d300a'\n+   ],\n+   [\n      'Проекты/Дневник.md',\n      'd0b8d0b4d0b5d18f20313138352d32302d300a'\n    ],\n    [\n      'Проекты/Ёлка.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "йога.md",
+      "text": "яблоки 1185-28-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

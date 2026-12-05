@@ -1,0 +1,30 @@
+{
+  "seed": 1059,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-40/Дневник.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313035392d32302d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313035392d32302d310ad181d18bd18020313035392d32302d320a'\n    ],\n...\n    [\n-     'Архив/notes (конфликт D1 2023-11-15 03-13).txt',\n-     'd181d18bd18020313035392d34322d300ad0b2d0bed0bfd180d0bed18120313035392d34322d310a'\n-   ],\n-   [\n      'Архив/notes (конфликт D3 2023-11-15 03-13).txt',\n      'd0bfd0bed0b7d0b6d0b520313035392d33372d300ad0b8d0b4d0b5d18f20313035392d33372d310ad0b8d0b4d0b5d18f20313035392d33372d320ad185d0bbd0b5d0b120313035392d33372d330a'\n    ],\n    [\n      'Архив/notes.txt',\n...\n    [\n-     'Архив/todo.md',\n-     'd0bcd0bed0bbd0bed0bad0be20313035392d34362d300ad18fd0b1d0bbd0bed0bad0b820313035392d34362d310a'\n-   ],\n-   [\n      'Дневник.md',\n      'd0bcd0bed0bbd0bed0bad0be20313035392d312d300ad0bfd0bed0b7d0b6d0b520313035392d312d310ad0b8d0b4d0b5d18f20313035392d312d320a'\n    ],\n    [\n-     'Ёлка (конфликт D1 2023-11-15 03-13).md',\n-     'd181d18bd18020313035392d31352d300ad0b8d0b4d0b5d18f20313035392d31352d310a'\n-   ],\n-   [\n      'Ёлка.md',\n      'd0b2d0b0d0b6d0bdd0be20313035392d352d300ad0b2d0bed0bfd180d0bed18120313035392d352d310a'\n    ],\n    [\n-     'Заметка.md',\n-     'd0b2d181d182d180d0b5d187d0b020313035392d31342d300ad0b2d0b0d0b6d0bdd0be20313035392d31342d310ad0b2d0b0d0b6d0bdd0be20313035392d31342d320a'\n-   ],\n-   [\n      'йога.md',\n      'd0bfd0bed0b7d0b6d0b520313035392d33312d300ad0bcd0bed0bbd0bed0bad0be20313035392d33312d310ad0bcd0bed0bbd0bed0bad0be20313035392d33312d320ad181d0b4d0b5d0bbd0b0d0bdd0be20313035392d33312d330a'\n    ],\n    [\n-     'Проекты/заметка.md',\n-     'd0bfd0bed0b7d0b6d0b520313035392d34342d300ad0b8d0b4d0b5d18f20313035392d34342d310ad0b8d0b4d0b5d18f20313035392d34342d320a'\n-   ],\n-   [\n      'Проекты/йога.md',\n      'd0b2d181d182d180d0b5d187d0b020313035392d31372d300ad0b2d0b0d0b6d0bdd0be20313035392d31372d310ad0b8d0b4d0b5d18f20313035392d31372d320ad0b2d181d182d180d0b5d187d0b020313035392d31372d330a'\n    ],\n    [\n-     'Проекты/notes (конфликт D1 2023-11-15 03-13).txt',\n-     'd0b2d181d182d180d0b5d187d0b020313035392d392d300ad185d0bbd0b5d0b120313035392d392d310ad0bfd0bed0b7d0b6d0b520313035392d392d320ad18fd0b1d0bbd0bed0bad0b820313035392d392d330a'\n-   ],\n-   [\n      'Проекты/notes.txt',\n      'd0bcd0bed0bbd0bed0bad0be20313035392d31302d300ad0b8d0b4d0b5d18f20313035392d31302d310a'\n    ],\n    [\n-     'Проекты/todo.md',\n-     'd0b2d0bed0bfd180d0bed18120313035392d33302d300ad0b2d0b0d0b6d0bdd0be20313035392d33302d310ad0b8d0b4d0b5d18f20313035392d33302d320a'\n-   ],\n-   [\n      'Сцена 1.md',\n      'd0bcd0bed0bbd0bed0bad0be20313035392d33322d300ad18fd0b1d0bbd0bed0bad0b820313035392d33322d310ad181d18bd18020313035392d33322d320ad0b2d181d182d180d0b5d187d0b020313035392d33322d330a'\n    ],\n    [\n      'notes.txt',\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Проекты/Заметка.md",
+      "text": "позже 1059-44-0\nидея 1059-44-1\nидея 1059-44-2\n"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/todo.md",
+      "text": "молоко 1059-46-0\nяблоки 1059-46-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

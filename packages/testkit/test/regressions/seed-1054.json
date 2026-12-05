@@ -1,0 +1,30 @@
+{
+  "seed": 1054,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник (конфликт D1 2023-11-15 03-13).md',\n      'd0b8d0b4d0b5d18f20313035342d31302d300ad18fd0b1d0bbd0bed0bad0b820313035342d31302d310ad0bcd0bed0bbd0bed0bad0be20313035342d31302d320a'\n    ],\n...\n      'Архив/заметка.md',\n+     'd0b2d0bed0bfd180d0bed18120313035342d352d300ad0bfd0bed0b7d0b6d0b520313035342d352d310ad0b2d181d182d180d0b5d187d0b020313035342d352d320ad0bcd0bed0bbd0bed0bad0be20313035342d352d330a'\n-     'd0bcd0bed0bbd0bed0bad0be20313035342d31342d300a'\n    ],\n    [\n      'Архив/README (конфликт D1 2023-11-15 03-13).md',\n      'd181d18bd18020313035342d33362d300ad0b2d181d182d180d0b5d187d0b020313035342d33362d310a'\n    ],\n...\n    [\n-     'Заметка.md',\n-     'd0b2d0b0d0b6d0bdd0be20313035342d33342d300ad0b2d0bed0bfd180d0bed18120313035342d33342d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313035342d33342d320a'\n-   ],\n-   [\n      'Проекты-46/Ёлка.md',\n      'd0b8d0b4d0b5d18f20313035342d31372d300a'\n    ],\n    [\n      'Проекты-46/йога.md',\n...\n    [\n-     'Проекты/Дневник.md',\n-     'd181d18bd18020313035342d32382d300ad185d0bbd0b5d0b120313035342d32382d310ad0b2d181d182d180d0b5d187d0b020313035342d32382d320ad185d0bbd0b5d0b120313035342d32382d330a'\n-   ],\n-   [\n      'Проекты/Заметка (конфликт D1 2023-11-15 03-13).md',\n      'd0b2d0b0d0b6d0bdd0be20313035342d35322d300ad0b2d0b0d0b6d0bdd0be20313035342d35322d310ad0b2d0b0d0b6d0bdd0be20313035342d35322d320a'\n    ],\n    [\n      'Проекты/Заметка.md',\n...\n    ],\n-   [\n-     'notes.txt',\n-     'd0b2d0b0d0b6d0bdd0be20313035342d31332d300ad0bcd0bed0bbd0bed0bad0be20313035342d31332d310a'\n-   ],\n-   [\n-     'todo.md',\n-     'd18fd0b1d0bbd0bed0bad0b820313035342d35312d300ad0bcd0bed0bbd0bed0bad0be20313035342d35312d310ad0b2d0b0d0b6d0bdd0be20313035342d35312d320ad0b2d181d182d180d0b5d187d0b020313035342d35312d330a'\n-   ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "todo.md",
+      "text": "яблоки 1054-51-0\nмолоко 1054-51-1\nважно 1054-51-2\nвстреча 1054-51-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/заметка.md",
+      "text": "важно 1054-52-0\nважно 1054-52-1\nважно 1054-52-2\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

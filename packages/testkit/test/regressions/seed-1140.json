@@ -1,0 +1,34 @@
+{
+  "seed": 1140,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник.md',\n      'd0b8d0b4d0b5d18f20313134302d31362d300ad0b2d181d182d180d0b5d187d0b020313134302d31362d310ad0b8d0b4d0b5d18f20313134302d31362d320a'\n    ],\n...\n    [\n+     'Архив/йога.md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313134302d362d300ad0bfd0bed0b7d0b6d0b520313134302d362d310ad0b2d0bed0bfd180d0bed18120313134302d362d320ad0bcd0bed0bbd0bed0bad0be20313134302d362d330a'\n+   ],\n+   [\n      'Архив/план.md',\n      'd0b2d0bed0bfd180d0bed18120313134302d33392d300a'\n    ],\n    [\n      'Архив/Сцена 1.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Проекты/план.md",
+      "text": "идея 1140-5-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/йога.md",
+      "text": "сделано 1140-6-0\nпозже 1140-6-1\nвопрос 1140-6-2\nмолоко 1140-6-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "crash"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

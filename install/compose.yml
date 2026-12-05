@@ -1,0 +1,53 @@
+name: sync-cmd
+
+services:
+  caddy:
+    image: ${SYNCCMD_CADDY_IMAGE:-ghcr.io/alexr4242/sync-cmd-public-caddy}:${CADDY_VERSION:-2.11.4}
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - server
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  server:
+    image: ${SYNCCMD_IMAGE:-ghcr.io/alexr4242/sync-cmd-public}:${SYNCCMD_VERSION:-latest}
+    env_file:
+      - .env
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,size=256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  data: {}
+  caddy_data: {}
+  caddy_config: {}

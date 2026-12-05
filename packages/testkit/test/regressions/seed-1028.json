@@ -1,0 +1,31 @@
+{
+  "seed": 1028,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n+     'Архив-12/Ёлка.md',\n+     'd0b2d0b0d0b6d0bdd0be20313032382d302d300a'\n+   ],\n+   [\n+     'Архив-12/notes.txt',\n+     'd0bfd0bed0b7d0b6d0b520313032382d352d300ad185d0bbd0b5d0b120313032382d352d310a'\n+   ],\n+   [\n      'Архив/Ёлка (конфликт D3 2023-11-15 03-13).md',\n      'd0b2d0b0d0b6d0bdd0be20313032382d302d300ad0b2d0bed0bfd180d0bed18120313032382d33332d300ad185d0bbd0b5d0b120313032382d33332d310ad0b2d181d182d180d0b5d187d0b020313032382d33332d320ad185d0bbd0b5d0b120313032382d33332d330a'\n    ],\n    [\n      'Архив/Ёлка.md',\n...\n    [\n-     'Архив/notes.txt',\n-     'd0bfd0bed0b7d0b6d0b520313032382d352d300ad185d0bbd0b5d0b120313032382d352d310a'\n-   ],\n-   [\n      'Архив/todo (конфликт D3 2023-11-15 03-13).md',\n      'd0b2d0bed0bfd180d0bed18120313032382d32372d300ad0b8d0b4d0b5d18f20313032382d32372d310ad0bfd0bed0b7d0b6d0b520313032382d32372d320a'\n    ],\n    [\n      'Архив/todo.md',\n...\n    [\n+     'Проекты/йога.md',\n+     'd0bfd0bed0b7d0b6d0b520313032382d31312d300a'\n+   ],\n+   [\n      'Проекты/план (конфликт D3 2023-11-15 03-13).md',\n      'd0bcd0bed0bbd0bed0bad0be20313032382d32322d300ad0b8d0b4d0b5d18f20313032382d32322d310ad18fd0b1d0bbd0bed0bad0b820313032382d32322d320a'\n    ],\n    [\n      'Проекты/план.md',\n...\n    [\n+     'Проекты/notes.txt',\n+     'd0b8d0b4d0b5d18f20313032382d31342d300a'\n+   ],\n+   [\n      'Проекты/README (конфликт D3 2023-11-15 03-13).md',\n      'd0b2d0b0d0b6d0bdd0be20313032382d35312d300a'\n    ],\n    [\n      'Проекты/README.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Архив/йога.md",
+      "text": "вопрос 1028-17-0\nвопрос 1028-17-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "delete",
+      "path": "Архив/йога.md"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "todo.md",
+      "text": "сыр 1028-25-0\nяблоки 1028-25-1\nсыр 1028-25-2\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

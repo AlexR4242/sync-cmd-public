@@ -1,0 +1,30 @@
+{
+  "seed": 1300,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-15/заметка.md',\n      'd0bcd0bed0bbd0bed0bad0be20313330302d31322d300ad18fd0b1d0bbd0bed0bad0b820313330302d31322d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313330302d31322d320ad185d0bbd0b5d0b120313330302d31322d330a'\n    ],\n...\n    [\n-     'Архив/Дневник.md',\n-     'd181d18bd18020313330302d33302d300ad18fd0b1d0bbd0bed0bad0b820313330302d33302d310a'\n-   ],\n-   [\n      'Архив/Идеи.md',\n      'd0b8d0b4d0b5d18f20313330302d32322d300ad0b2d0bed0bfd180d0bed18120313330302d32322d310a'\n    ],\n    [\n-     'Архив/йога.md',\n-     'd185d0bbd0b5d0b120313330302d33392d300ad0b2d0bed0bfd180d0bed18120313330302d33392d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313330302d33392d320a'\n-   ],\n-   [\n-     'Архив/план.md',\n-     'd0b2d0bed0bfd180d0bed18120313330302d392d300ad0b2d0bed0bfd180d0bed18120313330302d392d310ad18fd0b1d0bbd0bed0bad0b820313330302d392d320ad0bcd0bed0bbd0bed0bad0be20313330302d392d330a'\n-   ],\n-   [\n      'Дневник (конфликт D2 2023-11-15 03-13).md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313330302d34392d300ad0b8d0b4d0b5d18f20313330302d34392d310ad0b2d0bed0bfd180d0bed18120313330302d34392d320a'\n    ],\n    [\n      'Дневник.md',\n...\n    [\n-     'Проекты/Идеи.md',\n-     'd0bcd0bed0bbd0bed0bad0be20313330302d32392d300ad0bfd0bed0b7d0b6d0b520313330302d32392d310a'\n-   ],\n-   [\n-     'Проекты/йога.md',\n-     'd0b2d0b0d0b6d0bdd0be20313330302d32312d300ad18fd0b1d0bbd0bed0bad0b820313330302d32312d310a'\n-   ],\n-   [\n      'Проекты/Сцена 1.md',\n      'd18fd0b1d0bbd0bed0bad0b820313330302d35372d300a'\n    ],\n    [\n      'Проекты/notes.txt',\n",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "flaky"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Архив/йога.md",
+      "text": "хлеб 1300-39-0\nвопрос 1300-39-1\nсделано 1300-39-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "offline"
+    },
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Проекты/Сцена 1.md",
+      "text": "сделано 1300-42-0\nсыр 1300-42-1\nвопрос 1300-42-2\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    }
+  ]
+}

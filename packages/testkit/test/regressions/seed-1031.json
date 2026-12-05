@@ -1,0 +1,32 @@
+{
+  "seed": 1031,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-49/Ёлка.md',\n      'd0bfd0bed0b7d0b6d0b520313033312d31352d300ad18fd0b1d0bbd0bed0bad0b820313033312d34342d300a'\n    ],\n...\n      'notes.txt',\n+     'd185d0bbd0b5d0b120313033312d32342d300a'\n-     'd0b2d181d182d180d0b5d187d0b020313033312d33302d300ad0b2d181d182d180d0b5d187d0b020313033312d33302d310a'\n    ],\n    [\n      'todo.md',\n      'd18fd0b1d0bbd0bed0bad0b820313033312d35322d300a'\n    ]\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "notes.txt",
+      "text": "хлеб 1031-24-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Проекты/data.json",
+      "text": "вопрос 1031-26-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Архив/Ёлка.md",
+      "text": "яблоки 1031-44-0\n"
+    }
+  ]
+}

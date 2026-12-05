@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+coverage/
+*.tsbuildinfo
+packages/plugin/main.js
+data/
+packages/server/public/panel/app.js
+packages/server/public/panel/app.css
+.claude/worktrees/

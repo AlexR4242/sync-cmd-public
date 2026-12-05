@@ -1,0 +1,32 @@
+{
+  "seed": 1284,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-38/Дневник (конфликт D1 2023-11-15 03-13).md',\n      'd181d18bd18020313238342d392d300ad0b8d0b4d0b5d18f20313238342d392d310ad185d0bbd0b5d0b120313238342d392d320ad0b2d0bed0bfd180d0bed18120313238342d392d330a'\n    ],\n...\n    [\n+     'Архив/план.md',\n+     'd0b2d0bed0bfd180d0bed18120313238342d32312d300a'\n+   ],\n+   [\n      'Ёлка.md',\n      'd181d18bd18020313238342d332d300ad0b2d181d182d180d0b5d187d0b020313238342d35392d300ad0b2d0b0d0b6d0bdd0be20313238342d35392d310a'\n    ],\n    [\n      'йога.md',\n...\n    [\n+     'Проекты/data.json',\n+     'd0bfd0bed0b7d0b6d0b520313238342d31362d300ad181d18bd18020313238342d31362d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313238342d31362d320ad0b2d0b0d0b6d0bdd0be20313238342d31362d330a'\n+   ],\n+   [\n      'Сцена 1.md',\n      'd0b2d0bed0bfd180d0bed18120313238342d35322d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313238342d35322d310a'\n    ],\n    [\n      'data (конфликт D3 2023-11-15 03-13).json',\n...\n    ],\n+   [\n+     'notes.txt',\n+     'd185d0bbd0b5d0b120313238342d31382d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313238342d31382d310ad0bcd0bed0bbd0bed0bad0be20313238342d31382d320ad18fd0b1d0bbd0bed0bad0b820313238342d31382d330a'\n+   ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "data.json",
+      "text": "важно 1284-39-0\nяблоки 1284-39-1\n"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Архив/заметка.md",
+      "text": "сделано 1284-41-0\nхлеб 1284-41-1\nсделано 1284-41-2\nпозже 1284-41-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Сцена 1.md",
+      "text": "вопрос 1284-52-0\nсделано 1284-52-1\n"
+    }
+  ]
+}

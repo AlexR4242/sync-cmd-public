@@ -1,0 +1,40 @@
+{
+  "seed": 1335,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив-17/Дневник.md',\n      'd185d0bbd0b5d0b120313333352d362d300a'\n    ],\n...\n    [\n+     'README (конфликт D2 2023-11-15 03-13).md',\n+     'd0b2d0bed0bfd180d0bed18120313333352d31322d300ad0b8d0b4d0b5d18f20313333352d31322d310ad181d18bd18020313333352d31322d320a'\n+   ],\n+   [\n      'README.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313333352d31342d300a'\n    ],\n    [\n      'todo.md',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Архив/Дневник.md",
+      "text": "хлеб 1335-6-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "README.md",
+      "text": "вопрос 1335-12-0\nидея 1335-12-1\nсыр 1335-12-2\n"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "README.md",
+      "text": "сделано 1335-14-0\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    }
+  ]
+}

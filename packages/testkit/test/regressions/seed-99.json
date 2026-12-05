@@ -1,0 +1,32 @@
+{
+  "seed": 99,
+  "error": "устройства D1 и D2 разошлись: expected [ …(19) ] to deeply equal [ …(19) ]",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Архив/заметка.md",
+      "text": "идея 99-20-0\nсделано 99-20-1\nважно 99-20-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "renameDir",
+      "path": "Архив",
+      "to": "Архив-34"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Архив/Заметка.md",
+      "text": "сделано 99-44-0\nяблоки 99-44-1\nсделано 99-44-2\nважно 99-44-3\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    }
+  ]
+}

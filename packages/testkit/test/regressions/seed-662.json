@@ -1,0 +1,30 @@
+{
+  "seed": 662,
+  "error": "потеряна строка \"важно 662-18-0\" из текста \"важно 662-18-0\\nидея 662-18-1\\n\"",
+  "steps": [
+    {
+      "device": "D1",
+      "action": "write",
+      "path": "Архив/notes.txt",
+      "text": "яблоки 662-2-0\nидея 662-2-1\n"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Архив/notes.txt",
+      "text": "важно 662-18-0\nидея 662-18-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "crash"
+    }
+  ]
+}

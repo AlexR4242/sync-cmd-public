@@ -1,0 +1,38 @@
+{
+  "seed": 328,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник.md',\n      'd0b8d0b4d0b5d18f203332382d31342d300ad181d18bd180203332382d31342d310a'\n    ],\n...\n    [\n+     'Проекты/Заметка.md',\n+     'd0b2d0b0d0b6d0bdd0be203332382d34352d300ad185d0bbd0b5d0b1203332382d34352d310ad181d18bd180203332382d34352d320ad0b2d0b0d0b6d0bdd0be203332382d34352d330ad0b2d0b0d0b6d0bdd0be203332382d35362d300ad185d0bbd0b5d0b1203332382d35362d310a'\n+   ],\n+   [\n      'Проекты/план.md',\n      'd185d0bbd0b5d0b1203332382d31302d300a'\n    ],\n    [\n      'Проекты/Сцена 1.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Проекты/заметка.md",
+      "text": "хлеб 328-2-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/Заметка.md",
+      "text": "сделано 328-25-0\n"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "append",
+      "path": "Проекты/Сцена 1.md",
+      "text": "молоко 328-54-0\nвстреча 328-54-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Проекты/Заметка.md",
+      "text": "важно 328-56-0\nхлеб 328-56-1\n"
+    }
+  ]
+}

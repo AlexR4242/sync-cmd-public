@@ -1,0 +1,32 @@
+{
+  "seed": 1128,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n+     'Архив/Заметка.md',\n+     'd0bcd0bed0bbd0bed0bad0be20313132382d32362d300a'\n+   ],\n+   [\n+     'Архив/план.md',\n+     'd0b8d0b4d0b5d18f20313132382d33372d300ad18fd0b1d0bbd0bed0bad0b820313132382d33372d310ad0b2d181d182d180d0b5d187d0b020313132382d33372d320a'\n+   ],\n+   [\n      'Архив/Сцена 1.md',\n      'd181d18bd18020313132382d35362d300ad18fd0b1d0bbd0bed0bad0b820313132382d35362d310ad0bcd0bed0bbd0bed0bad0be20313132382d35362d320a'\n    ],\n    [\n+     'Архив/README.md',\n+     'd0b8d0b4d0b5d18f20313132382d32352d300ad0bfd0bed0b7d0b6d0b520313132382d32352d310ad0b2d0bed0bfd180d0bed18120313132382d32352d320a'\n+   ],\n+   [\n      'Архив/todo.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313132382d32382d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313132382d32382d310ad185d0bbd0b5d0b120313132382d32382d320a'\n    ],\n    [\n+     'заметка.md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313132382d34332d300a'\n+   ],\n+   [\n+     'Идеи.md',\n+     'd185d0bbd0b5d0b120313132382d33332d300ad0b2d0bed0bfd180d0bed18120313132382d33332d310ad18fd0b1d0bbd0bed0bad0b820313132382d33332d320ad0b2d181d182d180d0b5d187d0b020313132382d33332d330a'\n+   ],\n+   [\n      'йога.md',\n      'd185d0bbd0b5d0b120313132382d33322d300ad0b8d0b4d0b5d18f20313132382d33322d310ad0b2d181d182d180d0b5d187d0b020313132382d33322d320ad0bfd0bed0b7d0b6d0b520313132382d33322d330a'\n    ],\n    [\n+     'Проекты-10/Идеи.md',\n+     'd0bcd0bed0bbd0bed0bad0be20313132382d392d300ad0b8d0b4d0b5d18f20313132382d392d310a'\n+   ],\n+   [\n      'Проекты/Дневник.md',\n      'd181d18bd18020313132382d34302d300ad0b8d0b4d0b5d18f20313132382d34302d310ad0b2d0bed0bfd180d0bed18120313132382d34302d320ad0bcd0bed0bbd0bed0bad0be20313132382d34302d330a'\n    ],\n    [\n+     'Проекты/Ёлка.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313132382d31332d300ad0b2d0bed0bfd180d0bed18120313132382d31332d310ad18fd0b1d0bbd0bed0bad0b820313132382d31332d320a'\n+   ],\n+   [\n+     'Проекты/Заметка (конфликт D2 2023-11-15 03-13).md',\n+     'd0b8d0b4d0b5d18f20313132382d33352d300a'\n+   ],\n+   [\n      'Проекты/Заметка.md',\n      'd0bcd0bed0bbd0bed0bad0be20313132382d31342d300a'\n    ],\n    [\n      'Проекты/йога.md',\n...\n    [\n+     'Проекты/Сцена 1.md',\n+     'd18fd0b1d0bbd0bed0bad0b820313132382d31352d300a'\n+   ],\n+   [\n      'Проекты/notes.txt',\n      'd18fd0b1d0bbd0bed0bad0b820313132382d31362d300ad0bcd0bed0bbd0bed0bad0be20313132382d35302d300ad185d0bbd0b5d0b120313132382d35302d310ad0b2d181d182d180d0b5d187d0b020313132382d35302d320a'\n    ],\n    [\n      'Проекты/README.md',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/Идеи.md",
+      "text": "молоко 1128-9-0\nидея 1128-9-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Проекты/Ёлка.md",
+      "text": "яблоки 1128-13-0\nвопрос 1128-13-1\nяблоки 1128-13-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "rename",
+      "path": "README.md",
+      "to": "Идеи.md"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "seed": 1132,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Дневник.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313133322d33302d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313133322d33302d310ad0b2d181d182d180d0b5d187d0b020313133322d33302d320ad0bfd0bed0b7d0b6d0b520313133322d33302d330a'\n    ],\n...\n    [\n-     'Архив/йога.md',\n-     'd0b2d0b0d0b6d0bdd0be20313133322d33342d300ad0bfd0bed0b7d0b6d0b520313133322d33342d310a'\n-   ],\n-   [\n      'Архив/план.md',\n      'd18fd0b1d0bbd0bed0bad0b820313133322d31372d300ad185d0bbd0b5d0b120313133322d31372d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313133322d32362d300ad0bfd0bed0b7d0b6d0b520313133322d32362d310ad0b2d0bed0bfd180d0bed18120313133322d32362d320a'\n    ],\n    [\n      'Архив/Сцена 1.md',\n...\n    [\n-     'Архив/README.md',\n-     'd181d18bd18020313133322d34322d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313133322d34322d310ad0b8d0b4d0b5d18f20313133322d34322d320ad0bcd0bed0bbd0bed0bad0be20313133322d34322d330a'\n-   ],\n-   [\n      'заметка (конфликт D1 2023-11-15 03-13).md',\n      'd0b8d0b4d0b5d18f20313133322d31322d300ad0b2d0b0d0b6d0bdd0be20313133322d32332d300ad181d0b4d0b5d0bbd0b0d0bdd0be20313133322d32332d310a'\n    ],\n    [\n      'заметка.md',\n...\n    ],\n-   [\n-     'README.md',\n-     'd0b2d0bed0bfd180d0bed18120313133322d31362d300ad181d18bd18020313133322d31362d310ad181d0b4d0b5d0bbd0b0d0bdd0be20313133322d31362d320ad0b2d181d182d180d0b5d187d0b020313133322d31362d330a'\n-   ],\n-   [\n-     'todo.md',\n-     'd181d18bd18020313133322d34312d300ad0bfd0bed0b7d0b6d0b520313133322d34312d310a'\n-   ]\n  ]\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "Проекты/notes.txt",
+      "text": "молоко 1132-22-0\n"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "notes.txt",
+      "text": "идея 1132-24-0\nвстреча 1132-24-1\nсделано 1132-24-2\nсыр 1132-24-3\n"
+    },
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "Проекты/notes.txt",
+      "text": "яблоки 1132-59-0\nсделано 1132-59-1\nхлеб 1132-59-2\n"
+    }
+  ]
+}

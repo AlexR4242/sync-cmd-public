@@ -1,0 +1,30 @@
+{
+  "seed": 1011,
+  "error": "устройства D1 и D2 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      'Архив/Ёлка.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313031312d32332d300a'\n    ],\n...\n    [\n+     'Идеи.md',\n+     'd0bcd0bed0bbd0bed0bad0be20313031312d31342d300ad181d18bd18020313031312d31342d310a'\n+   ],\n+   [\n      'Проекты-41/план.md',\n      'd181d0b4d0b5d0bbd0b0d0bdd0be20313031312d32332d300a'\n    ],\n    [\n      'Проекты-41/Сцена 1.md',\n...\n    [\n+     'data.json',\n+     'd0b8d0b4d0b5d18f20313031312d31382d300ad0b2d181d182d180d0b5d187d0b020313031312d31382d310ad181d18bd18020313031312d31382d320a'\n+   ],\n+   [\n      'README.md',\n      'd0bcd0bed0bbd0bed0bad0be20313031312d35352d300ad18fd0b1d0bbd0bed0bad0b820313031312d35352d310a'\n    ],\n    [\n      'todo.md',\n",
+  "steps": [
+    {
+      "device": "D2",
+      "action": "append",
+      "path": "Идеи.md",
+      "text": "молоко 1011-14-0\nсыр 1011-14-1\n"
+    },
+    {
+      "device": "D2",
+      "action": "write",
+      "path": "data.json",
+      "text": "идея 1011-18-0\nвстреча 1011-18-1\nсыр 1011-18-2\n"
+    },
+    {
+      "device": "D2",
+      "action": "flaky"
+    },
+    {
+      "device": "D2",
+      "action": "sync"
+    },
+    {
+      "device": "D1",
+      "action": "sync"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "seed": 1257,
+  "error": "устройства D1 и D3 разошлись\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n+     'Архив/заметка.md',\n+     'd0b2d0bed0bfd180d0bed18120313235372d34312d300ad0bfd0bed0b7d0b6d0b520313235372d34312d310ad185d0bbd0b5d0b120313235372d34312d320a'\n+   ],\n+   [\n+     'Архив/йога (конфликт D3 2023-11-15 03-13).md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313235372d31372d300ad0bfd0bed0b7d0b6d0b520313235372d31372d310a'\n+   ],\n+   [\n      'Архив/йога.md',\n      'd0b2d0bed0bfd180d0bed18120313235372d332d300a'\n    ],\n    [\n+     'Архив/план.md',\n+     'd0b8d0b4d0b5d18f20313235372d34392d300a'\n+   ],\n+   [\n      'Архив/Сцена 1.md',\n      'd0bfd0bed0b7d0b6d0b520313235372d31312d300ad18fd0b1d0bbd0bed0bad0b820313235372d31312d310ad0b2d0bed0bfd180d0bed18120313235372d32352d300ad18fd0b1d0bbd0bed0bad0b820313235372d32352d310a'\n    ],\n    [\n      'Архив/README.md',\n...\n    [\n+     'Проекты-45/Заметка.md',\n+     'd0b8d0b4d0b5d18f20313235372d33382d300a'\n+   ],\n+   [\n+     'Проекты-45/план.md',\n+     'd0bcd0bed0bbd0bed0bad0be20313235372d302d300ad0bcd0bed0bbd0bed0bad0be20313235372d302d310ad0b2d181d182d180d0b5d187d0b020313235372d302d320a'\n+   ],\n+   [\n+     'Проекты-45/notes.txt',\n+     'd0bcd0bed0bbd0bed0bad0be20313235372d322d300ad0bcd0bed0bbd0bed0bad0be20313235372d322d310a'\n+   ],\n+   [\n+     'Проекты-45/README.md',\n+     'd181d0b4d0b5d0bbd0b0d0bdd0be20313235372d362d300ad0b8d0b4d0b5d18f20313235372d362d310a'\n+   ],\n+   [\n      'Проекты/заметка.md',\n      'd0bfd0bed0b7d0b6d0b520313235372d35302d300a'\n    ],\n    [\n      'Проекты/Идеи.md',\n",
+  "steps": [
+    {
+      "device": "D3",
+      "action": "flaky"
+    },
+    {
+      "device": "D3",
+      "action": "append",
+      "path": "Архив/йога.md",
+      "text": "сделано 1257-17-0\nпозже 1257-17-1\n"
+    },
+    {
+      "device": "D3",
+      "action": "write",
+      "path": "todo.md",
+      "text": "идея 1257-21-0\nсделано 1257-21-1\nвстреча 1257-21-2\nидея 1257-21-3\n"
+    },
+    {
+      "device": "D1",
+      "action": "delete",
+      "path": "Архив/заметка.md"
+    },
+    {
+      "device": "D3",
+      "action": "sync"
+    }
+  ]
+}

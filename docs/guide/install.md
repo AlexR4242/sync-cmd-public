@@ -2,6 +2,10 @@
 
 Когда у вас есть чистый VPS и добавлена A-запись для домена, всё готово к установке. Мастер сам проверит сервер, поставит Docker, скачает Sync.CMD, настроит HTTPS-сертификат Let's Encrypt и создаст панель управления.
 
+> [!TIP]
+> **Уже используете Portainer, Nginx Proxy Manager, Traefik или свой Nginx?**
+> Вам не нужен однокомандный установщик со встроенным Caddy: образ `ghcr.io/alexr4242/sync-cmd-public:latest` — это чистый сервер Sync.CMD на порту `8080`. Откройте [инструкцию по запуску в Docker / Portainer за своим прокси](docker.md) и готовый [docker-compose.yml](../../docker-compose.yml).
+
 ---
 
 ## Запуск установки

@@ -1,0 +1,38 @@
+# Чистый сервер Sync.CMD без встроенного Caddy — для запуска в Docker, Portainer
+# и работы за своим обратным прокси (Nginx Proxy Manager, Traefik, Nginx).
+# Подробная инструкция: docs/guide/docker.md
+
+services:
+  sync-cmd:
+    image: ghcr.io/alexr4242/sync-cmd-public:latest
+    container_name: sync-cmd
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # Задайте свой надёжный пароль (от 8 символов).
+      # Используется только при первом запуске для создания пользователя admin.
+      ADMIN_PASSWORD: "change-me-strong-password"
+      # Квота хранилища на диске в гигабайтах (по умолчанию 20).
+      MAX_DATA_GB: "20"
+      # Опционально: отдельный домен для публикации заметок по ссылке (без https://).
+      # Заведите для него второй Proxy Host в прокси на этот же контейнер (порт 8080).
+      # PUBLISH_DOMAIN: "pub.example.ru"
+    volumes:
+      - sync_cmd_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,size=256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  sync_cmd_data:

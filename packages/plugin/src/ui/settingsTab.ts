@@ -2,6 +2,7 @@ import { DEFAULT_EXCLUDES, type FileTypeCategory, type SyncStatus } from '@sync-
 import { ButtonComponent, ExtraButtonComponent, Notice, PluginSettingTab, Setting, TextAreaComponent, debounce, type App } from 'obsidian';
 import { findConflictPairs } from '../conflicts.js';
 import { IS_COMMUNITY_BUILD } from '../community.js';
+import { platformLabel } from '../deviceIdentity.js';
 import { pt, type PluginLocale } from '../i18n.js';
 import { describePublication, describePublishError } from '../publish/logic.js';
 import { fetchServerVersion } from '../serverVersion.js';
@@ -242,6 +243,18 @@ export class SyncCmdSettingTab extends PluginSettingTab {
       title.createSpan({ cls: 'synccmd-dot' });
       title.createSpan({ text: pt(loc, 'conn.notPaired') });
       card.createDiv({ cls: 'synccmd-hero-sub', text: pt(loc, 'conn.needPairing') });
+
+      if (this.plugin.foreignCopy) {
+        const warn = card.createDiv({ cls: 'synccmd-callout is-warn' });
+        warn.style.marginTop = '10px';
+        warn.createDiv({
+          cls: 'synccmd-callout-text',
+          text: pt(loc, 'conn.foreignCopy', {
+            device: this.plugin.foreignCopy.deviceName,
+            platform: this.plugin.foreignCopy.platform ? platformLabel(this.plugin.foreignCopy.platform) : '?',
+          }),
+        });
+      }
 
       const actions = card.createDiv({ cls: 'synccmd-actions' });
       actions.style.marginTop = '12px';

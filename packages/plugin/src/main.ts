@@ -1,5 +1,5 @@
 import {
-  CHUNK_SIZE, DEFAULT_FILE_TYPES, Rules, SyncRunner, VaultCipher, importState, webCrypto,
+  CHUNK_SIZE, Rules, SyncRunner, VaultCipher, importState, webCrypto,
   type EngineConfig, type LoggerPort, type SyncActivityEvent, type SyncStatus, type TransferDeps, type VaultKeys,
 } from '@sync-cmd/engine';
 import { PAIR_LINK_ACTION, normalizePath, pathKey, type DeviceInfo, type PairRes, type SnapshotRes, type StatusRes, type VaultInfo } from '@sync-cmd/protocol';
@@ -13,6 +13,10 @@ import { VaultSelfUpdateFs, sha256Hex } from './adapters/selfUpdateFs.js';
 import { VaultStateBackup } from './adapters/stateBackup.js';
 import { makeTransport } from './adapters/transport.js';
 import { buildDiagnosticsReport } from './diagnostics.js';
+import {
+  browserLocalStorage, detectPlatform, getOrCreateMachineId, loadIsolatedSettings, obsidianPluginFileStore, platformLabel, saveIsolatedSettings,
+  type DevicePlatform, type ForeignDeviceCopy,
+} from './deviceIdentity.js';
 import { pt, resolvePluginLocale } from './i18n.js';
 import { computeInitialDiff } from './initialDiff.js';
 import { liveEditorExtension, type LiveEditor } from './live/editor.js';
@@ -51,6 +55,10 @@ const fromB64 = (s: string): Uint8Array => Uint8Array.from(atob(s.replace(/-/g, 
 
 export default class SyncCmdPlugin extends Plugin {
   override settings: PluginSettings = defaultSettings();
+  foreignCopy: ForeignDeviceCopy | null = null;
+  private machineId = '';
+  private vaultScope = '';
+  private readonly devicePlatform: DevicePlatform = detectPlatform();
   runner: SyncRunner | null = null;
   private state: IdbState | null = null;
   private statusEl: HTMLElement | null = null;
@@ -104,7 +112,31 @@ export default class SyncCmdPlugin extends Plugin {
 
   override async onload(): Promise<void> {
     const saved = (await this.loadData()) as Partial<PluginSettings> | null;
-    this.settings = { ...defaultSettings(), ...saved, fileTypes: { ...DEFAULT_FILE_TYPES, ...saved?.fileTypes } };
+    const kv = browserLocalStorage();
+    this.machineId = getOrCreateMachineId(kv);
+    this.vaultScope = (this.app as unknown as { appId?: string }).appId || this.app.vault.getName() || 'default';
+    const fileStore = obsidianPluginFileStore(this.app, this.pluginDir());
+    const loaded = await loadIsolatedSettings({
+      saved,
+      kv,
+      fileStore,
+      machineId: this.machineId,
+      vaultScope: this.vaultScope,
+      platform: this.devicePlatform,
+    });
+    this.settings = loaded.settings;
+    this.foreignCopy = loaded.foreignCopy;
+    if (loaded.migratedLegacy) {
+      await saveIsolatedSettings({
+        settings: this.settings,
+        kv,
+        fileStore,
+        saveShared: (data) => this.saveData(data),
+        machineId: this.machineId,
+        vaultScope: this.vaultScope,
+        platform: this.devicePlatform,
+      });
+    }
     const loc = this.settings.locale;
 
     this.addRibbonIcon('refresh-cw', pt(loc, 'ribbon.syncCenter'), () => {
@@ -177,6 +209,12 @@ export default class SyncCmdPlugin extends Plugin {
 
     // События vault до готовности layout — это загрузка индекса, а не правки пользователя.
     this.app.workspace.onLayoutReady(() => {
+      if (this.foreignCopy && !isPaired(this.settings)) {
+        new Notice(pt(this.settings.locale, 'notice.foreignCopy', {
+          device: this.foreignCopy.deviceName,
+          platform: this.foreignCopy.platform ? platformLabel(this.foreignCopy.platform) : '?',
+        }), 15000);
+      }
       void this.startRunner();
       void this.publish.refresh(true);
     });
@@ -651,9 +689,19 @@ export default class SyncCmdPlugin extends Plugin {
 
   // --- настройки ------------------------------------------------------------------------
 
-  async updateSettings(patch: Partial<PluginSettings>, restart = false): Promise<void> {
+  async updateSettings(patch: Partial<PluginSettings>, restart = false, clearDeviceFile = false): Promise<void> {
     Object.assign(this.settings, patch);
-    await this.saveData(this.settings);
+    if (isPaired(this.settings)) this.foreignCopy = null;
+    await saveIsolatedSettings({
+      settings: this.settings,
+      kv: browserLocalStorage(),
+      fileStore: obsidianPluginFileStore(this.app, this.pluginDir()),
+      saveShared: (data) => this.saveData(data),
+      machineId: this.machineId,
+      vaultScope: this.vaultScope,
+      platform: this.devicePlatform,
+      clearDeviceFile,
+    });
     if (restart) await this.startRunner();
   }
 
@@ -696,7 +744,7 @@ export default class SyncCmdPlugin extends Plugin {
   async unpair(): Promise<void> {
     const { vaultId, deviceId } = this.settings;
     await this.stopRunner();
-    await this.updateSettings({ deviceToken: null, deviceId: null, vaultId: null, vaultName: null, e2eeKeys: null, settingsKnown: null });
+    await this.updateSettings({ deviceToken: null, deviceId: null, vaultId: null, vaultName: null, e2eeKeys: null, settingsKnown: null }, false, true);
     if (vaultId && deviceId) {
       await IdbState.destroy({ vaultId, deviceId });
       await this.makeBackup({ vaultId, deviceId }).remove();

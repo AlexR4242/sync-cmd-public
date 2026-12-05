@@ -1,6 +1,7 @@
 import { Modal, Notice, TFile, setIcon, type App } from 'obsidian';
 import type { SyncActivityEvent, SyncStatus } from '@sync-cmd/engine';
 import { findConflictPairs } from '../conflicts.js';
+import { platformLabel } from '../deviceIdentity.js';
 import { pt, type PluginLocale } from '../i18n.js';
 import { isHiddenPath } from '../publish/logic.js';
 import { isPaired } from '../settings.js';
@@ -65,6 +66,17 @@ export class SyncCenterModal extends Modal {
       title.createSpan({ cls: 'synccmd-dot' });
       title.createSpan({ text: pt(loc, 'hub.notPairedTitle') });
       card.createDiv({ cls: 'synccmd-hero-sub', text: pt(loc, 'hub.notPairedDesc') });
+
+      if (this.plugin.foreignCopy) {
+        const warn = contentEl.createDiv({ cls: 'synccmd-callout is-warn' });
+        warn.createDiv({
+          cls: 'synccmd-callout-text',
+          text: pt(loc, 'conn.foreignCopy', {
+            device: this.plugin.foreignCopy.deviceName,
+            platform: this.plugin.foreignCopy.platform ? platformLabel(this.plugin.foreignCopy.platform) : '?',
+          }),
+        });
+      }
 
       const actions = contentEl.createDiv({ cls: 'synccmd-actions' });
       const pairBtn = actions.createEl('button', { cls: 'mod-cta', text: pt(loc, 'hub.pairPrimary') });

@@ -66,6 +66,7 @@ const RU = {
   'conn.versionUnknown': 'версия неизвестна',
   'conn.notPaired': 'Не подключено',
   'conn.needPairing': 'Нужен адрес сервера и код подключения из веб-панели.',
+  'conn.foreignCopy': 'Обнаружено подключение другого устройства («{device}», {platform}), перенесённое вместе с папкой (например, через Syncthing или облако). Это устройство не подключено — отключите стороннюю синхронизацию и подключите его отдельно по QR-коду или коду.',
   'btn.syncNow': 'Синхронизировать сейчас',
   'btn.syncing': 'Синхронизирую…',
   'btn.activity': 'Журнал активности',
@@ -201,6 +202,7 @@ const RU = {
   'notice.conflictAction': 'Разобрать',
   'notice.needPairingForSync': 'Сначала подключите устройство к серверу',
   'notice.pairedSuccess': 'Устройство подключено к серверу',
+  'notice.foreignCopy': 'Sync.CMD: обнаружены данные другого устройства («{device}», {platform}) — это устройство не подключено. Отключите Syncthing/облако и подключите устройство отдельно.',
   // commands & menus
   'ribbon.syncCenter': 'Sync.CMD — центр синхронизации',
   'cmd.syncCenter': 'Открыть центр синхронизации',
@@ -459,6 +461,7 @@ const EN: Record<PluginI18nKey, string> = {
   'conn.versionUnknown': 'unknown version',
   'conn.notPaired': 'Not connected',
   'conn.needPairing': 'Server URL and pairing code from the web panel are required.',
+  'conn.foreignCopy': 'Found a connection from another device (“{device}”, {platform}) copied with the vault folder (e.g. via Syncthing or cloud sync). This device is not connected — disable third-party sync and pair it separately with a QR or pairing code.',
   'btn.syncNow': 'Sync now',
   'btn.syncing': 'Syncing…',
   'btn.activity': 'Activity log',
@@ -594,6 +597,7 @@ const EN: Record<PluginI18nKey, string> = {
   'notice.conflictAction': 'Review',
   'notice.needPairingForSync': 'Connect this device to a server first',
   'notice.pairedSuccess': 'Device connected to server',
+  'notice.foreignCopy': 'Sync.CMD: detected credentials copied from another device (“{device}”, {platform}) — this device stays disconnected. Disable third-party sync and pair it separately.',
   // commands & menus
   'ribbon.syncCenter': 'Sync.CMD — Sync Center',
   'cmd.syncCenter': 'Open Sync Center',

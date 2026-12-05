@@ -51,14 +51,17 @@ export function pickNewest(backups: (BackupFile | null)[]): BackupFile | null {
 
 export class VaultStateBackup {
   private readonly paths: [string, string];
+  private readonly legacyPaths: [string, string];
   private slot = 0;
   private lastSaved = '';
 
   constructor(private readonly app: App, private readonly key: StateKey, pluginDir: string) {
-    this.paths = [`${pluginDir}/state-backup-1.json`, `${pluginDir}/state-backup-2.json`];
+    const safeDevice = key.deviceId.replace(/[^A-Za-z0-9_-]/g, '_');
+    this.paths = [`${pluginDir}/state-backup-${safeDevice}-1.json`, `${pluginDir}/state-backup-${safeDevice}-2.json`];
+    this.legacyPaths = [`${pluginDir}/state-backup-1.json`, `${pluginDir}/state-backup-2.json`];
   }
 
-  /** Пишет по очереди в две ячейки; одинаковое состояние повторно не пишет. */
+  /** Пишет по очереди в две ячейки своего устройства; одинаковое состояние повторно не пишет. */
   async save(data: StateExport): Promise<void> {
     const body = JSON.stringify(data);
     if (body === this.lastSaved) return;
@@ -69,7 +72,7 @@ export class VaultStateBackup {
 
   async load(): Promise<BackupFile | null> {
     const found: (BackupFile | null)[] = [];
-    for (const p of this.paths) {
+    for (const p of [...this.paths, ...this.legacyPaths]) {
       try {
         if (await this.app.vault.adapter.exists(p)) found.push(decodeBackup(await this.app.vault.adapter.read(p), this.key));
       } catch { found.push(null); }
@@ -80,6 +83,13 @@ export class VaultStateBackup {
   async remove(): Promise<void> {
     for (const p of this.paths) {
       try { if (await this.app.vault.adapter.exists(p)) await this.app.vault.adapter.remove(p); } catch { /* не критично */ }
+    }
+    for (const p of this.legacyPaths) {
+      try {
+        if (await this.app.vault.adapter.exists(p) && decodeBackup(await this.app.vault.adapter.read(p), this.key)) {
+          await this.app.vault.adapter.remove(p);
+        }
+      } catch { /* не критично */ }
     }
   }
 }

@@ -1,3 +1,5 @@
+[← Оглавление](README.md) · [Альтернатива Шагу 3 (`install.sh`)](install.md) · **Docker / Portainer / свой прокси**
+
 # Запуск в Docker, Portainer и за своим обратным прокси (без Caddy)
 
 Этот вариант подойдёт, если на сервере уже работают другие сайты, **Portainer**, **Nginx Proxy Manager**, **Traefik** или свой **Nginx**, а встроенный Caddy из однокомандного установщика не нужен.
@@ -68,7 +70,7 @@ docker compose up -d
 
 ```bash
 curl -fsS http://127.0.0.1:8080/healthz
-# Ожидаемый ответ: {"ok":true,"version":"0.7.0"}
+# Ожидаемый ответ: {"ok":true,"version":"0.9.1","configured":true}
 ```
 
 > [!NOTE]
@@ -166,3 +168,7 @@ server {
 Когда веб-панель открылась по `https://sync.example.ru` и вы вошли под логином `admin`, переходите к подключению Obsidian:
 
 [Шаг 4. Поставить плагин и подключить устройства →](plugin.md)
+
+---
+
+[← Шаг 3. Установка через `install.sh`](install.md) · [Оглавление](README.md) · [Шаг 4. Плагин и устройства →](plugin.md)

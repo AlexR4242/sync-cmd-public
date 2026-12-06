@@ -1,7 +1,7 @@
 import type { AuditEntry, AuditEvent } from '@sync-cmd/protocol';
 import { Button, Card, Spinner, Tabs } from '@heroui/react';
 import { Activity, AlertTriangle, Check, Cpu, RefreshCw, ShieldAlert } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { audit, fmtDate, fmtRelative } from '../api.js';
 import { EmptyBox } from '../components/EmptyBox.js';
 import { PageHeader } from '../components/PageHeader.js';
@@ -61,6 +61,12 @@ export function ActivityPage() {
   const [entries, setEntries] = useState<AuditEntry[] | null>(null);
   const [category, setCategory] = useState<FeedCategory>('all');
   const [refreshing, setRefreshing] = useState(false);
+  const tabsWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = tabsWrapRef.current?.querySelector<HTMLElement>('[aria-selected="true"], [data-selected="true"]');
+    el?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+  }, [category]);
 
   const load = useCallback(async () => {
     setRefreshing(true);
@@ -106,30 +112,31 @@ export function ActivityPage() {
         }
       />
 
-      <div className="mb-4 overflow-x-auto">
+      <div ref={tabsWrapRef} className="mb-4 max-w-full overflow-x-auto pb-1">
         <Tabs
           selectedKey={category}
           onSelectionChange={(k) => setCategory(String(k) as FeedCategory)}
+          className="w-fit"
         >
           <Tabs.ListContainer>
             <Tabs.List aria-label={wt('activity.title')}>
-              <Tabs.Tab id="all">
+              <Tabs.Tab id="all" className="!w-auto shrink-0 whitespace-nowrap">
                 {wt('activity.filterAll')}
                 <Tabs.Indicator />
               </Tabs.Tab>
-              <Tabs.Tab id="auth">
+              <Tabs.Tab id="auth" className="!w-auto shrink-0 whitespace-nowrap">
                 {wt('activity.filterAuth')}
                 <Tabs.Indicator />
               </Tabs.Tab>
-              <Tabs.Tab id="vaults">
+              <Tabs.Tab id="vaults" className="!w-auto shrink-0 whitespace-nowrap">
                 {wt('activity.filterVaults')}
                 <Tabs.Indicator />
               </Tabs.Tab>
-              <Tabs.Tab id="integrations">
+              <Tabs.Tab id="integrations" className="!w-auto shrink-0 whitespace-nowrap">
                 {wt('activity.filterIntegrations')}
                 <Tabs.Indicator />
               </Tabs.Tab>
-              <Tabs.Tab id="ops">
+              <Tabs.Tab id="ops" className="!w-auto shrink-0 whitespace-nowrap">
                 {wt('activity.filterOps')}
                 <Tabs.Indicator />
               </Tabs.Tab>

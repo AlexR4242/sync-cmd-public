@@ -34,7 +34,7 @@ describe('протокол', () => {
   it('healthz без заголовка', async () => {
     const r = await app.inject({ method: 'GET', url: '/healthz' });
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toEqual({ ok: true, version: expect.stringMatching(/^\d+\.\d+\.\d+/) });
+    expect(r.json()).toEqual({ ok: true, version: expect.stringMatching(/^\d+\.\d+\.\d+/), configured: true });
   });
 });
 

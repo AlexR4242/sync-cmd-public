@@ -1,7 +1,7 @@
 {
   "id": "sync-cmd",
   "name": "Sync.CMD",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "minAppVersion": "1.5.0",
   "description": "Self-hosted Obsidian vault sync and publishing via your own Sync.CMD server: 3-way merge, conflict copies, version history, and link publishing.",
   "author": "Алексей Бурнатный",

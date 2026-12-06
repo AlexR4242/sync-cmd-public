@@ -5,8 +5,8 @@ import {
   PROTOCOL_VERSION,
   obsidianPairLink,
 } from '@sync-cmd/protocol';
-import { Modal, Notice, Setting, requestUrl, type App } from 'obsidian';
-import { pt } from '../i18n.js';
+import { Modal, Notice, requestUrl, setIcon, type App } from 'obsidian';
+import { pt, type PluginLocale } from '../i18n.js';
 import type SyncCmdPlugin from '../main.js';
 import { formatPairCode, svgToDataUrl } from '../pairLink.js';
 import { isPaired } from '../settings.js';
@@ -30,6 +30,9 @@ export class AddDeviceModal extends Modal {
   private closed = false;
 
   private countdownEl: HTMLElement | null = null;
+  private statusRowEl: HTMLElement | null = null;
+  private statusDotEl: HTMLElement | null = null;
+  private waitingLabelEl: HTMLElement | null = null;
   private countdownTimer: ReturnType<typeof setInterval> | null = null;
   private pollTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -39,6 +42,7 @@ export class AddDeviceModal extends Modal {
 
   override onOpen(): void {
     this.modalEl.addClass('synccmd-modal');
+    this.modalEl.addClass('synccmd-adddev-modal');
     this.titleEl.setText(pt(this.plugin.settings.locale, 'addDev.title'));
     void this.init();
   }
@@ -205,22 +209,78 @@ export class AddDeviceModal extends Modal {
     const leftMs = this.expiresAt - Date.now();
     if (leftMs <= 0) {
       this.countdownEl.setText(pt(loc, 'addDev.expired'));
+      this.countdownEl.classList.add('is-expired');
+      this.statusRowEl?.classList.add('is-expired');
+      if (this.statusDotEl) this.statusDotEl.className = 'synccmd-dot synccmd-warn';
+      if (this.waitingLabelEl) this.waitingLabelEl.style.display = 'none';
       return;
     }
     const totalSec = Math.ceil(leftMs / 1000);
     const min = String(Math.floor(totalSec / 60)).padStart(2, '0');
     const sec = String(totalSec % 60).padStart(2, '0');
+    this.countdownEl.classList.remove('is-expired');
+    this.statusRowEl?.classList.remove('is-expired');
+    if (this.statusDotEl) this.statusDotEl.className = 'synccmd-dot synccmd-busy';
+    if (this.waitingLabelEl) this.waitingLabelEl.style.display = '';
     this.countdownEl.setText(pt(loc, 'addDev.expiresIn', { time: `${min}:${sec}` }));
   }
 
-  private async copyText(text: string, noticeKey: 'addDev.copiedCode' | 'addDev.copiedLink'): Promise<void> {
+  private async copyText(text: string, noticeKey: 'addDev.copiedCode' | 'addDev.copiedLink'): Promise<boolean> {
     const loc = this.plugin.settings.locale;
     try {
       await navigator.clipboard.writeText(text);
       new Notice(pt(loc, noticeKey));
+      return true;
     } catch (e) {
       new Notice(pt(loc, 'status.error', { err: (e as Error).message }));
+      return false;
     }
+  }
+
+  private makeIconButton(
+    parent: HTMLElement,
+    iconName: string,
+    label: string,
+    extraCls: string,
+    onClick: () => void,
+  ): { btn: HTMLButtonElement; iconEl: HTMLElement; labelEl: HTMLElement } {
+    const btn = parent.createEl('button', { cls: extraCls });
+    const iconEl = btn.createSpan({ cls: 'synccmd-inline-btn-icon' });
+    setIcon(iconEl, iconName);
+    const labelEl = btn.createSpan({ text: label });
+    btn.addEventListener('click', onClick);
+    return { btn, iconEl, labelEl };
+  }
+
+  private makeCopyButton(
+    parent: HTMLElement,
+    iconName: string,
+    text: string,
+    noticeKey: 'addDev.copiedCode' | 'addDev.copiedLink',
+    loc: PluginLocale,
+  ): void {
+    let resetTimer: ReturnType<typeof setTimeout> | null = null;
+    const { btn, iconEl, labelEl } = this.makeIconButton(
+      parent,
+      iconName,
+      pt(loc, 'addDev.btnCopy'),
+      'synccmd-inline-btn synccmd-btn-sm',
+      () => {
+        void this.copyText(text, noticeKey).then((ok) => {
+          if (!ok || this.closed || !btn.isConnected) return;
+          setIcon(iconEl, 'check');
+          labelEl.setText(pt(loc, 'addDev.btnCopied'));
+          btn.classList.add('is-copied');
+          if (resetTimer) clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => {
+            if (this.closed || !btn.isConnected) return;
+            setIcon(iconEl, iconName);
+            labelEl.setText(pt(loc, 'addDev.btnCopy'));
+            btn.classList.remove('is-copied');
+          }, 1500);
+        });
+      },
+    );
   }
 
   private render(): void {
@@ -229,30 +289,44 @@ export class AddDeviceModal extends Modal {
     const loc = s.locale;
     contentEl.empty();
     this.countdownEl = null;
+    this.statusRowEl = null;
+    this.statusDotEl = null;
+    this.waitingLabelEl = null;
 
     if (this.pairedDeviceName) {
-      const box = contentEl.createDiv({ cls: 'synccmd-card' });
-      const title = box.createDiv({ cls: 'synccmd-hero-title' });
-      title.createSpan({ cls: 'synccmd-dot synccmd-ok' });
-      title.createSpan({ text: pt(loc, 'addDev.successTitle', { name: this.pairedDeviceName }) });
-      box.createDiv({ cls: 'synccmd-hero-sub', text: pt(loc, 'addDev.successDesc') });
+      const box = contentEl.createDiv({ cls: 'synccmd-card synccmd-adddev-success' });
+      const iconBox = box.createDiv({ cls: 'synccmd-adddev-success-icon' });
+      setIcon(iconBox, 'check');
+      const body = box.createDiv({ cls: 'synccmd-adddev-success-body' });
+      body.createDiv({ cls: 'synccmd-adddev-success-title', text: pt(loc, 'addDev.successTitle', { name: this.pairedDeviceName }) });
+      body.createDiv({ cls: 'synccmd-hero-sub', text: pt(loc, 'addDev.successDesc') });
 
-      new Setting(contentEl)
-        .addButton((b) => b.setButtonText(pt(loc, 'addDev.btnAnother')).onClick(() => void this.issueCode(this.role)))
-        .addButton((b) => b.setButtonText(pt(loc, 'addDev.btnDone')).setCta().onClick(() => this.close()));
+      const footer = contentEl.createDiv({ cls: 'synccmd-adddev-footer' });
+      this.makeIconButton(footer, 'plus', pt(loc, 'addDev.btnAnother'), 'synccmd-inline-btn', () => {
+        void this.issueCode(this.role);
+      });
+      footer
+        .createEl('button', { cls: 'mod-cta', text: pt(loc, 'addDev.btnDone') })
+        .addEventListener('click', () => this.close());
       return;
     }
 
-    contentEl.createEl('p', { text: pt(loc, 'addDev.intro'), cls: 'synccmd-muted' });
+    const top = contentEl.createDiv({ cls: 'synccmd-adddev-top' });
+    top.createEl('p', { text: pt(loc, 'addDev.intro'), cls: 'synccmd-adddev-intro' });
+    const chips = top.createDiv({ cls: 'synccmd-chips' });
+    const vaultLabel = [s.vaultName ?? s.vaultId ?? '', s.serverUrl].filter(Boolean).join(' · ');
+    if (vaultLabel) chips.createSpan({ cls: 'synccmd-chip', text: vaultLabel });
+    if (s.e2eeKeys) chips.createSpan({ cls: 'synccmd-chip is-accent', text: pt(loc, 'hub.chipE2ee') });
 
-    const roleRow = contentEl.createDiv({ cls: 'synccmd-filter-pills' });
-    roleRow.createSpan({ text: pt(loc, 'addDev.roleLabel'), cls: 'synccmd-muted' });
+    const roleBar = contentEl.createDiv({ cls: 'synccmd-adddev-role-bar' });
+    roleBar.createSpan({ text: pt(loc, 'addDev.roleLabel'), cls: 'synccmd-muted' });
+    const seg = roleBar.createDiv({ cls: 'synccmd-segmented' });
     for (const opt of [
       { id: 'write' as const, label: pt(loc, 'addDev.roleWrite') },
       { id: 'read' as const, label: pt(loc, 'addDev.roleRead') },
     ]) {
-      const btn = roleRow.createEl('button', {
-        cls: `synccmd-pill-btn${this.role === opt.id ? ' is-active' : ''}`,
+      const btn = seg.createEl('button', {
+        cls: `synccmd-seg-btn${this.role === opt.id ? ' is-active' : ''}`,
         text: opt.label,
       });
       btn.disabled = this.busy;
@@ -262,7 +336,9 @@ export class AddDeviceModal extends Modal {
     }
 
     if (this.busy) {
-      contentEl.createEl('p', { text: pt(loc, 'addDev.loading'), cls: 'synccmd-muted' });
+      const loadCard = contentEl.createDiv({ cls: 'synccmd-card synccmd-adddev-loading' });
+      loadCard.createSpan({ cls: 'synccmd-dot synccmd-busy' });
+      loadCard.createSpan({ cls: 'synccmd-muted', text: pt(loc, 'addDev.loading') });
       return;
     }
 
@@ -274,43 +350,71 @@ export class AddDeviceModal extends Modal {
           .createEl('button', { cls: 'synccmd-btn-sm', text: pt(loc, 'btn.openPanel') })
           .addEventListener('click', () => window.open(s.serverUrl, '_blank'));
       }
-      new Setting(contentEl).addButton((b) => b.setButtonText(pt(loc, 'addDev.btnRefresh')).onClick(() => void this.issueCode(this.role)));
+      const footer = contentEl.createDiv({ cls: 'synccmd-adddev-footer' });
+      this.makeIconButton(footer, 'refresh-cw', pt(loc, 'addDev.btnRefresh'), 'synccmd-inline-btn', () => {
+        void this.issueCode(this.role);
+      });
+      footer
+        .createEl('button', { cls: 'mod-cta', text: pt(loc, 'addDev.btnDone') })
+        .addEventListener('click', () => this.close());
       return;
     }
 
     if (!this.code) return;
 
+    const card = contentEl.createDiv({ cls: 'synccmd-card synccmd-adddev-card' });
+    const grid = card.createDiv({
+      cls: `synccmd-adddev-grid${this.qrDataUrl ? '' : ' is-no-qr'}`,
+    });
+
     if (this.qrDataUrl) {
-      const qrBox = contentEl.createDiv({ cls: 'synccmd-qr-box' });
+      const qrCol = grid.createDiv({ cls: 'synccmd-adddev-qr-col' });
+      const qrBox = qrCol.createDiv({ cls: 'synccmd-qr-box' });
       const img = qrBox.createEl('img', { cls: 'synccmd-qr-img' });
       img.src = this.qrDataUrl;
       img.alt = 'QR';
+      qrCol.createDiv({ cls: 'synccmd-adddev-qr-caption', text: pt(loc, 'addDev.qrCaption') });
     }
 
-    const codeRow = contentEl.createDiv({ cls: 'synccmd-pair-code-row' });
-    codeRow.createSpan({ cls: 'synccmd-pair-code', text: formatPairCode(this.code) });
-    const copyCodeBtn = codeRow.createEl('button', { cls: 'synccmd-btn-sm', text: pt(loc, 'addDev.btnCopyCode') });
-    copyCodeBtn.addEventListener('click', () => void this.copyText(this.code!, 'addDev.copiedCode'));
+    const infoCol = grid.createDiv({ cls: 'synccmd-adddev-info-col' });
+
+    const codeField = infoCol.createDiv({ cls: 'synccmd-adddev-field' });
+    codeField.createDiv({ cls: 'synccmd-adddev-field-label', text: pt(loc, 'addDev.codeLabel') });
+    const codeBox = codeField.createDiv({ cls: 'synccmd-adddev-code-box' });
+    codeBox.createSpan({ cls: 'synccmd-pair-code', text: formatPairCode(this.code) });
+    this.makeCopyButton(codeBox, 'copy', this.code, 'addDev.copiedCode', loc);
 
     const link = obsidianPairLink(s.serverUrl, this.code);
-    const linkRow = contentEl.createDiv({ cls: 'synccmd-publish-link' });
-    const linkInput = linkRow.createEl('input', { type: 'text' });
+    const linkField = infoCol.createDiv({ cls: 'synccmd-adddev-field' });
+    linkField.createDiv({ cls: 'synccmd-adddev-field-label', text: pt(loc, 'addDev.linkLabel') });
+    const linkBox = linkField.createDiv({ cls: 'synccmd-adddev-link-box' });
+    const linkInput = linkBox.createEl('input', { type: 'text' });
     linkInput.value = link;
     linkInput.readOnly = true;
     linkInput.addEventListener('focus', () => linkInput.select());
-    const copyLinkBtn = linkRow.createEl('button', { text: pt(loc, 'addDev.btnCopyLink') });
-    copyLinkBtn.addEventListener('click', () => void this.copyText(link, 'addDev.copiedLink'));
+    this.makeCopyButton(linkBox, 'link', link, 'addDev.copiedLink', loc);
+
+    const statusRow = infoCol.createDiv({ cls: 'synccmd-adddev-status' });
+    this.statusRowEl = statusRow;
+    this.statusDotEl = statusRow.createSpan({ cls: 'synccmd-dot synccmd-busy' });
+    this.waitingLabelEl = statusRow.createSpan({ cls: 'synccmd-adddev-waiting', text: pt(loc, 'addDev.waiting') });
+    statusRow.createSpan({ cls: 'synccmd-adddev-sep', text: '·' });
+    this.countdownEl = statusRow.createSpan({ cls: 'synccmd-adddev-timer' });
+    this.updateCountdown();
 
     if (s.e2eeKeys) {
       const hint = contentEl.createDiv({ cls: 'synccmd-callout is-warn' });
+      const hintIcon = hint.createSpan({ cls: 'synccmd-callout-icon' });
+      setIcon(hintIcon, 'lock');
       hint.createSpan({ cls: 'synccmd-callout-text', text: pt(loc, 'addDev.e2eeHint') });
     }
 
-    this.countdownEl = contentEl.createDiv({ cls: 'synccmd-muted' });
-    this.updateCountdown();
-
-    new Setting(contentEl)
-      .addButton((b) => b.setButtonText(pt(loc, 'addDev.btnRefresh')).onClick(() => void this.issueCode(this.role)))
-      .addButton((b) => b.setButtonText(pt(loc, 'addDev.btnDone')).onClick(() => this.close()));
+    const footer = contentEl.createDiv({ cls: 'synccmd-adddev-footer' });
+    this.makeIconButton(footer, 'refresh-cw', pt(loc, 'addDev.btnRefresh'), 'synccmd-inline-btn', () => {
+      void this.issueCode(this.role);
+    });
+    footer
+      .createEl('button', { cls: 'mod-cta', text: pt(loc, 'addDev.btnDone') })
+      .addEventListener('click', () => this.close());
   }
 }

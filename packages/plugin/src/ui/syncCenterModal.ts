@@ -166,21 +166,26 @@ export class SyncCenterModal extends Modal {
       this.plugin.openTrash();
     });
 
-    this.makeActionButton(grid, 'qr-code', pt(loc, 'hub.btnAddDevice'), false, () => {
+    // 4. Management section (add device, web panel, plugin settings)
+    const manageHead = contentEl.createDiv({ cls: 'synccmd-section-head' });
+    manageHead.createEl('h3', { text: pt(loc, 'hub.manageHeading') });
+
+    const manageGrid = contentEl.createDiv({ cls: 'synccmd-hub-grid synccmd-manage-grid' });
+    this.makeActionButton(manageGrid, 'qr-code', pt(loc, 'hub.btnAddDevice'), false, () => {
       this.close();
       this.plugin.openAddDevice();
     });
 
-    this.makeActionButton(grid, 'external-link', pt(loc, 'btn.openPanel'), false, () => {
+    this.makeActionButton(manageGrid, 'external-link', pt(loc, 'btn.openPanel'), false, () => {
       window.open(s.serverUrl, '_blank');
     });
 
-    this.makeActionButton(grid, 'settings', pt(loc, 'hub.openSettings'), false, () => {
+    this.makeActionButton(manageGrid, 'settings', pt(loc, 'hub.openSettings'), false, () => {
       this.close();
       this.plugin.openSettingsTab();
     });
 
-    // 4. Activity feed preview + filter pills
+    // 5. Activity feed preview + filter pills
     const actHead = contentEl.createDiv({ cls: 'synccmd-section-head' });
     actHead.createEl('h3', { text: pt(loc, 'hub.activityHeading') });
     const fullLogBtn = actHead.createEl('button', { cls: 'synccmd-btn-sm', text: pt(loc, 'hub.openFullActivity') });

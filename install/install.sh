@@ -2,7 +2,7 @@
 # Мастер установки сервера Sync.CMD одной командой на Linux VPS.
 set -euo pipefail
 
-DEFAULT_VERSION="0.9.0"
+DEFAULT_VERSION="0.9.1"
 DEFAULT_CADDY_VERSION="2.11.4"
 
 SYNCCMD_VERSION="${SYNCCMD_VERSION:-$DEFAULT_VERSION}"

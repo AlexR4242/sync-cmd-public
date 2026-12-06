@@ -213,11 +213,18 @@ describe('http через Caddy', () => {
 });
 
 describe('версия', () => {
-  it('/healthz сообщает версию', async () => {
+  it('/healthz сообщает версию и статус настройки', async () => {
     const w = await freshWorld();
     const r = (await w.app.inject({ method: 'GET', url: '/healthz' })).json();
     expect(r.ok).toBe(true);
     expect(r.version).toMatch(/^\d+\.\d+\.\d+/);
+    expect(r.configured).toBe(false);
     await w.close();
+
+    const tw = await testWorld();
+    const tr = (await tw.app.inject({ method: 'GET', url: '/healthz' })).json();
+    expect(tr.ok).toBe(true);
+    expect(tr.configured).toBe(true);
+    await tw.close();
   });
 });

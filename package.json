@@ -1,6 +1,6 @@
 {
   "name": "sync-cmd",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Собственный сервер синхронизации и публикации заметок Obsidian",
   "license": "AGPL-3.0-only",
   "author": {

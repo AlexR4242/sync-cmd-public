@@ -294,68 +294,123 @@ export function VaultsPage() {
               />
             </Card>
           ) : (
-            <Table variant="secondary" className="border border-border rounded-2xl bg-surface overflow-hidden">
-              <Table.ScrollContainer>
-                <Table.Content
-                  aria-label={wt('vaults.title')}
-                  selectionMode="none"
-                  onRowAction={(key) => navigate(`#/vault/${String(key)}`)}
-                >
-                  <Table.Header>
-                    <Table.Column isRowHeader>{wt('vaults.colName')}</Table.Column>
-                    <Table.Column>{wt('vaults.colSecurity')}</Table.Column>
-                    <Table.Column>{wt('vaults.colFiles')}</Table.Column>
-                    <Table.Column>{wt('vaults.colDevices')}</Table.Column>
-                    <Table.Column>{wt('vaults.colSeq')}</Table.Column>
-                    <Table.Column className="w-10 text-right">{''}</Table.Column>
-                  </Table.Header>
-                  <Table.Body>
+            <>
+              <div className="sm:hidden">
+                <Card className="border border-border overflow-hidden">
+                  <div className="divide-y divide-border">
                     {filtered.map((v) => (
-                      <Table.Row key={v.id} id={v.id} className="cursor-pointer">
-                        <Table.Cell>
-                          <div className="flex items-center gap-2">
-                            <a
-                              href={`#/vault/${v.id}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="text-foreground hover:text-accent font-semibold"
-                            >
-                              {v.name}
-                            </a>
+                      <a
+                        key={v.id}
+                        href={`#/vault/${v.id}`}
+                        className="hover:bg-surface-secondary flex items-center justify-between gap-3 px-4 py-3.5 transition-colors"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-foreground truncate font-semibold">{v.name}</span>
                             {v.role && v.role !== 'admin' ? (
                               <Chip size="sm" variant="secondary">
                                 {v.role}
                               </Chip>
                             ) : null}
+                            {v.e2ee ? (
+                              <Chip size="sm" color="accent" variant="soft" className="gap-1.5">
+                                <Lock className="size-3" />
+                                E2EE
+                              </Chip>
+                            ) : (
+                              <Chip size="sm" variant="secondary" className="gap-1.5">
+                                <Unlock className="size-3" />
+                                {wt('vaults.plain')}
+                              </Chip>
+                            )}
                           </div>
-                        </Table.Cell>
-                        <Table.Cell>
-                          {v.e2ee ? (
-                            <Chip size="sm" color="accent" variant="soft" className="gap-1.5">
-                              <Lock className="size-3" />
-                              E2EE
-                            </Chip>
-                          ) : (
-                            <Chip size="sm" variant="secondary" className="gap-1.5">
-                              <Unlock className="size-3" />
-                              {wt('vaults.plain')}
-                            </Chip>
-                          )}
-                        </Table.Cell>
-                        <Table.Cell className="tabular-nums">{v.fileCount}</Table.Cell>
-                        <Table.Cell className="tabular-nums">{v.deviceCount ?? 0}</Table.Cell>
-                        <Table.Cell className="text-muted tabular-nums">{`seq ${v.headSeq}`}</Table.Cell>
-                        <Table.Cell className="text-right">
-                          <ChevronRight className="text-muted inline size-4" />
-                        </Table.Cell>
-                      </Table.Row>
+                          <div className="text-muted mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums">
+                            <span className="inline-flex items-center gap-1">
+                              <FileText className="size-3.5" />
+                              {wt('vaults.colFiles')}: {v.fileCount}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <MonitorSmartphone className="size-3.5" />
+                              {wt('vaults.colDevices')}: {v.deviceCount ?? 0}
+                            </span>
+                            <span>{`seq ${v.headSeq}`}</span>
+                          </div>
+                        </div>
+                        <ChevronRight className="text-muted size-4 shrink-0" />
+                      </a>
                     ))}
-                  </Table.Body>
-                </Table.Content>
-              </Table.ScrollContainer>
-              <Table.Footer className="text-muted border-t border-border px-4 py-2.5 text-xs">
-                {wt('common.itemsCount', { shown: filtered.length, total: list.length })}
-              </Table.Footer>
-            </Table>
+                  </div>
+                  <div className="text-muted border-t border-border px-4 py-2.5 text-xs">
+                    {wt('common.itemsCount', { shown: filtered.length, total: list.length })}
+                  </div>
+                </Card>
+              </div>
+
+              <div className="hidden sm:block">
+                <Table variant="secondary" className="border border-border rounded-2xl bg-surface overflow-hidden">
+                  <Table.ScrollContainer>
+                    <Table.Content
+                      aria-label={wt('vaults.title')}
+                      selectionMode="none"
+                      onRowAction={(key) => navigate(`#/vault/${String(key)}`)}
+                    >
+                      <Table.Header>
+                        <Table.Column isRowHeader>{wt('vaults.colName')}</Table.Column>
+                        <Table.Column>{wt('vaults.colSecurity')}</Table.Column>
+                        <Table.Column>{wt('vaults.colFiles')}</Table.Column>
+                        <Table.Column>{wt('vaults.colDevices')}</Table.Column>
+                        <Table.Column>{wt('vaults.colSeq')}</Table.Column>
+                        <Table.Column className="w-10 text-right">{''}</Table.Column>
+                      </Table.Header>
+                      <Table.Body>
+                        {filtered.map((v) => (
+                          <Table.Row key={v.id} id={v.id} className="cursor-pointer">
+                            <Table.Cell>
+                              <div className="flex items-center gap-2">
+                                <a
+                                  href={`#/vault/${v.id}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="text-foreground hover:text-accent font-semibold"
+                                >
+                                  {v.name}
+                                </a>
+                                {v.role && v.role !== 'admin' ? (
+                                  <Chip size="sm" variant="secondary">
+                                    {v.role}
+                                  </Chip>
+                                ) : null}
+                              </div>
+                            </Table.Cell>
+                            <Table.Cell>
+                              {v.e2ee ? (
+                                <Chip size="sm" color="accent" variant="soft" className="gap-1.5">
+                                  <Lock className="size-3" />
+                                  E2EE
+                                </Chip>
+                              ) : (
+                                <Chip size="sm" variant="secondary" className="gap-1.5">
+                                  <Unlock className="size-3" />
+                                  {wt('vaults.plain')}
+                                </Chip>
+                              )}
+                            </Table.Cell>
+                            <Table.Cell className="tabular-nums">{v.fileCount}</Table.Cell>
+                            <Table.Cell className="tabular-nums">{v.deviceCount ?? 0}</Table.Cell>
+                            <Table.Cell className="text-muted tabular-nums">{`seq ${v.headSeq}`}</Table.Cell>
+                            <Table.Cell className="text-right">
+                              <ChevronRight className="text-muted inline size-4" />
+                            </Table.Cell>
+                          </Table.Row>
+                        ))}
+                      </Table.Body>
+                    </Table.Content>
+                  </Table.ScrollContainer>
+                  <Table.Footer className="text-muted border-t border-border px-4 py-2.5 text-xs">
+                    {wt('common.itemsCount', { shown: filtered.length, total: list.length })}
+                  </Table.Footer>
+                </Table>
+              </div>
+            </>
           )}
         </>
       )}

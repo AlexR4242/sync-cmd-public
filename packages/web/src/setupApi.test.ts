@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from './api.js';
-import { setupApi } from './setupApi.js';
+import { isUnconfigured, setupApi } from './setupApi.js';
 
 function stubStorage(): void {
   const map = new Map<string, string>();
@@ -33,5 +33,28 @@ describe('setupApi: обработка ошибок связи и прокси',
     stubStorage();
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: 'setup token required' }), { status: 401 })));
     await expect(setupApi.certificate()).rejects.toMatchObject({ status: 401, message: 'setup token required' });
+  });
+
+  it('isUnconfigured использует /healthz без вызова /v1/setup/status, если поле configured есть', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, version: '0.9.1', configured: true }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(isUnconfigured()).resolves.toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith('/healthz');
+
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, version: '0.9.1', configured: false }), { status: 200 }));
+    await expect(isUnconfigured()).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('isUnconfigured откатывается на /v1/setup/status, если старый сервер не отдаёт configured в /healthz', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, version: '0.9.0' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ configured: false }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(isUnconfigured()).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1]?.[0]).toBe('/v1/setup/status');
   });
 });

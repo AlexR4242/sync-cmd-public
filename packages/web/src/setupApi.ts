@@ -58,8 +58,17 @@ export const setupApi = {
   password: (password: string) => call<LoginRes>('POST', '/v1/setup/password', { password }),
 };
 
-/** Сервер ещё не настроен (мастер не пройден). После настройки мастера нет — 404. */
+/** Сервер ещё не настроен (мастер не пройден). На новых серверах читаем `/healthz` без лишнего 404. */
 export async function isUnconfigured(): Promise<boolean> {
+  try {
+    const h = await fetch('/healthz');
+    if (h.ok) {
+      const data = (await h.json()) as { configured?: unknown };
+      if (typeof data.configured === 'boolean') return !data.configured;
+    }
+  } catch {
+    return false;
+  }
   try {
     const r = await fetch('/v1/setup/status', { headers: { [PROTOCOL_HEADER]: String(PROTOCOL_VERSION) } });
     return r.ok && ((await r.json()) as { configured?: boolean }).configured === false;

@@ -67,6 +67,7 @@ export class SyncCmdSettingTab extends PluginSettingTab {
     this.renderHero(containerEl, loc);
 
     if (isPaired(s)) {
+      this.renderManagement(containerEl, loc);
       this.renderPublications(containerEl);
     }
 
@@ -318,10 +319,6 @@ export class SyncCmdSettingTab extends PluginSettingTab {
     );
     new ButtonComponent(actions).setButtonText(pt(loc, 'btn.trash')).onClick(() => this.plugin.openTrash());
     new ButtonComponent(actions).setButtonText(pt(loc, 'btn.activity')).onClick(() => this.plugin.openActivity());
-    new ButtonComponent(actions).setButtonText(pt(loc, 'btn.addDevice')).onClick(() => this.plugin.openAddDevice());
-    if (s.serverUrl) {
-      new ButtonComponent(actions).setButtonText(pt(loc, 'btn.openPanel')).onClick(() => { window.open(s.serverUrl, '_blank'); });
-    }
 
     const render = (st: SyncStatus | null): void => {
       const line = statusLine(st, {
@@ -358,6 +355,24 @@ export class SyncCmdSettingTab extends PluginSettingTab {
     render(this.plugin.status());
     this.unsubscribe = this.plugin.onStatusChange(render);
     this.ticker = setInterval(() => render(this.plugin.status()), 250);
+  }
+
+  /** Управление подключённым устройством: добавление ещё одного устройства и веб-панель. */
+  private renderManagement(containerEl: HTMLElement, loc: PluginLocale): void {
+    const s = this.plugin.settings;
+    new Setting(containerEl).setName(pt(loc, 'heading.manage')).setHeading();
+
+    new Setting(containerEl)
+      .setName(pt(loc, 'set.manage.addDevice.name'))
+      .setDesc(pt(loc, 'set.manage.addDevice.desc'))
+      .addButton((b) => b.setButtonText(pt(loc, 'btn.addDevice')).onClick(() => this.plugin.openAddDevice()));
+
+    if (s.serverUrl) {
+      new Setting(containerEl)
+        .setName(pt(loc, 'set.manage.panel.name'))
+        .setDesc(pt(loc, 'set.manage.panel.desc'))
+        .addButton((b) => b.setButtonText(pt(loc, 'btn.openPanel')).onClick(() => { window.open(s.serverUrl, '_blank'); }));
+    }
   }
 
   /** Все публикации хранилища (спека публикации 4.1): ссылка и переход в окно публикации. */

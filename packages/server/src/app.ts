@@ -141,7 +141,11 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     return sendNotFound(ctx.publish, reply);
   });
 
-  app.get('/healthz', async () => ({ ok: true, version: serverVersion() }));
+  app.get('/healthz', async () => ({
+    ok: true,
+    version: serverVersion(),
+    configured: await ctx.setup.isConfigured(),
+  }));
 
   app.addHook('onRequest', async (req, reply) => {
     if (!req.url.startsWith('/v1/')) return;

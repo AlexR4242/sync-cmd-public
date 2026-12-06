@@ -25,19 +25,17 @@ describe('что перечитать после чужих правок в .obs
       pluginData: ['obsidian-minimal-settings'],
       pluginCode: ['calendar', 'dataview'],
       intents: true,
-      release: false,
     });
   });
 
   it('заметки и прочее вне .obsidian ничего не трогают', () => {
     expect(classifyConfigPaths(['a.md', 'img/p.png'], '.obsidian')).toEqual({
-      reloadConfig: false, raw: [], themes: false, snippets: false, pluginData: [], pluginCode: [], intents: false, release: false,
+      reloadConfig: false, raw: [], themes: false, snippets: false, pluginData: [], pluginCode: [], intents: false,
     });
   });
 
-  it('новый релиз Sync.CMD — отдельный сигнал, не намерения', () => {
+  it('вложенные пути под .obsidian/sync-cmd/release/... не считаются намерениями устройств', () => {
     const r = classifyConfigPaths(['.obsidian/sync-cmd/release/0.4.2/main.js', '.obsidian/sync-cmd/release/0.4.2/release.json'], '.obsidian');
-    expect(r.release).toBe(true);
     expect(r.intents).toBe(false);
   });
 });

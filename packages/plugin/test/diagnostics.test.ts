@@ -37,7 +37,6 @@ describe('sanitizeText & buildDiagnosticsReport', () => {
         attachmentsWifiOnly: false,
         liveEditing: true,
         syncPluginStates: true,
-        autoUpdate: true,
         excludes: ['PrivateFolder/**'],
         fileTypes: DEFAULT_FILE_TYPES,
       },

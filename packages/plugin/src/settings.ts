@@ -1,8 +1,6 @@
 import { DEFAULT_EXCLUDES, DEFAULT_FILE_TYPES, type FileTypeFilters } from '@sync-cmd/engine';
 import { Platform } from 'obsidian';
-import { IS_COMMUNITY_BUILD } from './community.js';
 import type { PluginLocale } from './i18n.js';
-import { RELEASE_GLOB } from './selfUpdate.js';
 
 export interface StoredKeys { hmacKey: string; encKey: string; pathKey: string }
 
@@ -45,8 +43,6 @@ export interface PluginSettings {
   settingsKnown: { plugins: string[]; core: string[] } | null;
   /** язык интерфейса плагина ('auto' | 'ru' | 'en') */
   locale: PluginLocale;
-  /** обновления Sync.CMD через саму синхронизацию (selfUpdate.ts) */
-  autoUpdate: boolean;
 }
 
 export function defaultDeviceName(): string {
@@ -79,12 +75,14 @@ export function defaultSettings(): PluginSettings {
     syncPluginStates: true,
     settingsKnown: null,
     locale: 'auto',
-    autoUpdate: true,
   };
 }
 
 /** Папка плагина в vault: там лежит data.json с device-токеном и ключом E2EE. */
 export const PLUGIN_DIR_GLOB = '.obsidian/plugins/sync-cmd/**';
+
+/** Устаревший каталог самообновления — принудительно исключён, чтобы исключить подмену кода через синхронизацию. */
+export const LEGACY_RELEASE_GLOB = '.obsidian/sync-cmd/release/**';
 
 /**
  * Списки включённых плагинов: Obsidian переписывает их из памяти, а в памяти у каждого устройства
@@ -99,26 +97,23 @@ export const DEVICE_OWNED = ['.obsidian/community-plugins.json', '.obsidian/core
  */
 export function syncExcludes(excludes: string[]): string[] {
   const out = [...excludes];
-  for (const glob of [PLUGIN_DIR_GLOB, ...DEVICE_OWNED]) if (!out.includes(glob)) out.push(glob);
+  for (const glob of [PLUGIN_DIR_GLOB, LEGACY_RELEASE_GLOB, ...DEVICE_OWNED]) if (!out.includes(glob)) out.push(glob);
   return out;
 }
 
 /**
- * Правила для движка. Релизы Sync.CMD ездят и при выключенной синхронизации .obsidian — иначе обновление
- * не доехало бы до устройства, где её выключили; при выключенном автообновлении не ездят вовсе.
+ * Правила для движка. Папка плагина, списки активных плагинов и устаревший каталог релизов
+ * исключены при любых пользовательских фильтрах.
  */
 export function syncRules(
-  s: Pick<PluginSettings, 'excludes' | 'autoUpdate'> & Partial<Pick<PluginSettings, 'fileTypes' | 'localAppearance' | 'localHotkeys'>>,
+  s: Pick<PluginSettings, 'excludes'> & Partial<Pick<PluginSettings, 'fileTypes' | 'localAppearance' | 'localHotkeys'>>,
 ): { excludes: string[]; alwaysInclude: string[]; fileTypes: FileTypeFilters } {
   const extra: string[] = [];
   if (s.localAppearance) extra.push(...APPEARANCE_GLOBS);
   if (s.localHotkeys) extra.push(...HOTKEYS_GLOBS);
   const excludes = syncExcludes([...s.excludes, ...extra]);
   const fileTypes = { ...DEFAULT_FILE_TYPES, ...s.fileTypes };
-  const effectiveAutoUpdate = !IS_COMMUNITY_BUILD && s.autoUpdate;
-  return effectiveAutoUpdate
-    ? { excludes, alwaysInclude: [RELEASE_GLOB], fileTypes }
-    : { excludes: [...excludes, RELEASE_GLOB], alwaysInclude: [], fileTypes };
+  return { excludes, alwaysInclude: [], fileTypes };
 }
 
 export function isPaired(s: PluginSettings): s is PluginSettings & { deviceToken: string; deviceId: string; vaultId: string } {

@@ -1,7 +1,6 @@
 import { DEFAULT_EXCLUDES, type FileTypeCategory, type SyncStatus } from '@sync-cmd/engine';
 import { ButtonComponent, ExtraButtonComponent, Notice, PluginSettingTab, Setting, TextAreaComponent, debounce, type App } from 'obsidian';
 import { findConflictPairs } from '../conflicts.js';
-import { IS_COMMUNITY_BUILD } from '../community.js';
 import { platformLabel } from '../deviceIdentity.js';
 import { pt, type PluginLocale } from '../i18n.js';
 import { describePublication, describePublishError } from '../publish/logic.js';
@@ -183,17 +182,6 @@ export class SyncCmdSettingTab extends PluginSettingTab {
     // --- Дополнительно и диагностика (сворачиваемый блок) ---------------------------------
     const advBox = containerEl.createEl('details', { cls: 'synccmd-disclosure' });
     advBox.createEl('summary', { text: pt(loc, 'set.section.advanced') });
-
-    if (!IS_COMMUNITY_BUILD) {
-      const pending = this.plugin.selfUpdate.pending;
-      new Setting(advBox)
-        .setName(pt(loc, 'set.autoUpdate.name'))
-        .setDesc(pt(loc, 'set.autoUpdate.desc', {
-          version: this.plugin.manifest.version,
-          pending: pending ? pt(loc, 'set.autoUpdate.pending', { version: pending }) : '',
-        }))
-        .addToggle((t) => t.setValue(s.autoUpdate).onChange((v) => void this.plugin.updateSettings({ autoUpdate: v }, true)));
-    }
 
     if (s.serverUrl) {
       new Setting(advBox)

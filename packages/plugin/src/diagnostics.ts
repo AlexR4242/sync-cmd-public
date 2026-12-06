@@ -19,7 +19,6 @@ export interface DiagnosticsInput {
     | 'attachmentsWifiOnly'
     | 'liveEditing'
     | 'syncPluginStates'
-    | 'autoUpdate'
     | 'excludes'
     | 'fileTypes'
   >;
@@ -63,7 +62,7 @@ export function buildDiagnosticsReport(input: DiagnosticsInput): string {
     `- Transport: ${input.transportMode}`,
     `- Paired: ${input.paired} | E2EE: ${input.e2eeEnabled} | Paused: ${s.paused}`,
     `- .obsidian sync: ${s.syncObsidianDir} (localAppearance=${s.localAppearance}, localHotkeys=${s.localHotkeys})`,
-    `- Flags: autoUpdate=${s.autoUpdate}, wifiOnly=${s.attachmentsWifiOnly}, liveEditing=${s.liveEditing}, pluginStates=${s.syncPluginStates}, maxFileMb=${s.maxFileMb ?? 'none'}`,
+    `- Flags: wifiOnly=${s.attachmentsWifiOnly}, liveEditing=${s.liveEditing}, pluginStates=${s.syncPluginStates}, maxFileMb=${s.maxFileMb ?? 'none'}`,
     `- FileTypes: img=${s.fileTypes.images}, audio=${s.fileTypes.audio}, video=${s.fileTypes.video}, pdf=${s.fileTypes.pdf}, other=${s.fileTypes.other}`,
     `- Custom excludes count: ${s.excludes.length}`,
   ];

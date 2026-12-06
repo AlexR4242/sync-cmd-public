@@ -2,7 +2,6 @@ import esbuild from 'esbuild';
 import builtins from 'builtin-modules';
 
 const watch = process.argv.includes('--watch');
-const community = process.argv.includes('--community') || process.env.SYNCCMD_COMMUNITY === '1';
 
 const ctx = await esbuild.context({
   entryPoints: ['src/main.ts'],
@@ -15,9 +14,6 @@ const ctx = await esbuild.context({
   minify: !watch,
   treeShaking: true,
   logLevel: 'info',
-  define: {
-    __SYNCCMD_COMMUNITY__: JSON.stringify(community),
-  },
   external: ['obsidian', 'electron', '@codemirror/*', '@lezer/*', ...builtins],
   // Движок рассчитан на WebView без Node: если что-то потянуло node:*, сборка должна упасть здесь.
 });

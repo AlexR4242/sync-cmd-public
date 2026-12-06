@@ -70,11 +70,9 @@ function mergeObjects(base: Obj | undefined, local: Obj, remote: Obj): Obj {
 /**
  * Код, стили и манифесты плагинов и тем — только целиком. Построчное слияние двух версий main.js дало бы
  * код, которого нет ни в одной версии, и он разошёлся бы по всем устройствам. Настройки плагинов (data.json)
- * и сниппеты (пишет сам пользователь) сливаются как обычно. Релизы Sync.CMD (обновления через синхронизацию) —
- * тоже код, вместе с оглавлением.
+ * и сниппеты (пишет сам пользователь) сливаются как обычно.
  */
 export function isAtomicObsidianFile(path: string): boolean {
-  if (path.startsWith('.obsidian/sync-cmd/release/')) return true;
   const m = /^\.obsidian\/(plugins|themes)\/[^/]+\/(.+)$/.exec(path);
   if (!m) return false;
   return !(m[1] === 'plugins' && m[2] === 'data.json');

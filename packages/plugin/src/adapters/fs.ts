@@ -1,7 +1,6 @@
 import type { FileSystemPort, FsCapabilities, FsEvent, ListEntry, Stat } from '@sync-cmd/engine';
 import { isValidOnWindows } from '@sync-cmd/protocol';
 import { Platform, TFolder, type App, type EventRef, type TAbstractFile } from 'obsidian';
-import { RELEASE_DIR } from '../selfUpdate.js';
 
 /**
  * FileSystemPort поверх Obsidian Vault API.
@@ -101,13 +100,6 @@ export class ObsidianFs implements FileSystemPort {
     if (st?.type === 'folder') {
       const { files, folders } = await this.adapter.list(path);
       if (files.length === 0 && folders.length === 0) { await this.adapter.rmdir(path, false); return; }
-    }
-    // Релизы Sync.CMD — копии кода, которые всегда можно получить снова; каждый новый убирает прежний,
-    // и через корзину на каждом устройстве копились бы старые сборки.
-    if (path.startsWith(`${RELEASE_DIR}/`)) {
-      if (st?.type === 'folder') await this.adapter.rmdir(path, true);
-      else await this.adapter.remove(path);
-      return;
     }
     // В корзину vault (.trash), не безвозвратно — как «удалить» в самом Obsidian.
     try {

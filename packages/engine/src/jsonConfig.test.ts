@@ -83,12 +83,8 @@ describe('код плагинов и темы — только целиком', 
     }
   });
 
-  // Две разные сборки одной версии, опубликованные одновременно, не должны склеиться в релиз,
-  // у которого оглавление от одной сборки, а код от другой.
-  it('релиз Sync.CMD, включая его оглавление, — целиком; намерения устройств — обычные настройки', () => {
-    for (const p of ['.obsidian/sync-cmd/release/0.4.1/main.js', '.obsidian/sync-cmd/release/0.4.1/release.json']) {
-      expect({ p, atomic: isAtomicObsidianFile(p), config: isObsidianConfigJson(p) }).toEqual({ p, atomic: true, config: false });
-    }
+  it('намерения устройств — обычные настройки, не атомарные файлы', () => {
     expect(isAtomicObsidianFile('.obsidian/sync-cmd/device-1.json')).toBe(false);
+    expect(isObsidianConfigJson('.obsidian/sync-cmd/device-1.json')).toBe(true);
   });
 });

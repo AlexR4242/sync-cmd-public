@@ -37,8 +37,8 @@ jobs:
       - name: Build web
         run: pnpm -F @sync-cmd/web build
 
-      - name: Build plugin (community)
-        run: SYNCCMD_COMMUNITY=1 pnpm -F @sync-cmd/plugin build
+      - name: Build plugin
+        run: pnpm -F @sync-cmd/plugin build
 
       - name: Test
         run: pnpm test

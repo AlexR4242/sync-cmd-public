@@ -1,4 +1,3 @@
-import { RELEASE_DIR } from '../selfUpdate.js';
 import { SELF_ID } from './intents.js';
 
 /**
@@ -22,24 +21,18 @@ export interface ConfigChanges {
   pluginCode: string[];
   /** файлы намерений других устройств */
   intents: boolean;
-  /** приехал релиз Sync.CMD с другого устройства */
-  release: boolean;
 }
 
 /** Их синхронизация идёт намерениями или не идёт вовсе. */
 const OWN_FILES = new Set(['community-plugins.json', 'core-plugins.json', 'workspace.json', 'workspace-mobile.json']);
 
 export function classifyConfigPaths(paths: string[], configDir: string): ConfigChanges {
-  const out: ConfigChanges = { reloadConfig: false, raw: [], themes: false, snippets: false, pluginData: [], pluginCode: [], intents: false, release: false };
+  const out: ConfigChanges = { reloadConfig: false, raw: [], themes: false, snippets: false, pluginData: [], pluginCode: [], intents: false };
   const raw = new Set<string>();
   const data = new Set<string>();
   const code = new Set<string>();
   const prefix = `${configDir}/`;
   for (const p of paths) {
-    if (p.startsWith(`${RELEASE_DIR}/`)) {
-      out.release = true;
-      continue;
-    }
     if (!p.startsWith(prefix)) continue;
     const parts = p.slice(prefix.length).split('/');
     const [head, second, third] = parts;
@@ -50,7 +43,7 @@ export function classifyConfigPaths(paths: string[], configDir: string): ConfigC
       out.themes = true;
     } else if (head === 'snippets') {
       out.snippets = true;
-    } else if (head === 'sync-cmd') {
+    } else if (head === 'sync-cmd' && parts.length === 2) {
       out.intents = true;
     } else if (head === 'plugins' && second && second !== SELF_ID) {
       if (third === 'data.json' && parts.length === 3) data.add(second);

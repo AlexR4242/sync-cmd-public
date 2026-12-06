@@ -5,11 +5,9 @@ import {
 import { PAIR_LINK_ACTION, normalizePath, pathKey, type DeviceInfo, type PairRes, type SnapshotRes, type StatusRes, type VaultInfo } from '@sync-cmd/protocol';
 import { Notice, Platform, Plugin, TFile, type ObsidianProtocolData } from 'obsidian';
 import { ActivityLog } from './activityLog.js';
-import { IS_COMMUNITY_BUILD } from './community.js';
 import { ObsidianFs } from './adapters/fs.js';
 import { NetworkPolicy } from './adapters/network.js';
 import { IdbState, type StateKey } from './adapters/state.js';
-import { VaultSelfUpdateFs, sha256Hex } from './adapters/selfUpdateFs.js';
 import { VaultStateBackup } from './adapters/stateBackup.js';
 import { makeTransport } from './adapters/transport.js';
 import { buildDiagnosticsReport } from './diagnostics.js';
@@ -23,7 +21,6 @@ import { liveEditorExtension, type LiveEditor } from './live/editor.js';
 import { LiveManager } from './live/manager.js';
 import { parsePairLink, type PairLink } from './pairLink.js';
 import { PublishController } from './publish/controller.js';
-import { SelfUpdateScheduler, SelfUpdater } from './selfUpdate.js';
 import { fetchServerVersion } from './serverVersion.js';
 import { defaultSettings, isPaired, syncRules, type PluginSettings, type StoredKeys } from './settings.js';
 import { classifyConfigPaths } from './settingsSync/configReload.js';
@@ -93,23 +90,6 @@ export default class SyncCmdPlugin extends Plugin {
   private runnerQueue: Promise<void> = Promise.resolve();
   /** публикация заметок: список с сервера, меню файла, значок в шапке (publish/) */
   readonly publish = new PublishController(this, () => this.settings);
-  /** обновления Sync.CMD через синхронизацию (selfUpdate.ts) */
-  readonly selfUpdate = new SelfUpdateScheduler({
-    enabled: () => !IS_COMMUNITY_BUILD && this.settings.autoUpdate && this.runner !== null,
-    check: () => new SelfUpdater({
-      fs: new VaultSelfUpdateFs(this.app), sha256: sha256Hex, pluginDir: this.pluginDir(), runningVersion: this.manifest.version,
-    }).check(),
-    onPublished: (paths, version) => {
-      log.info('self-update: published', { version, files: paths.length });
-      for (const p of paths) this.runner?.markDirty(p);
-      this.runner?.trigger('fs');
-    },
-    onInstalled: (version) => {
-      log.info('self-update: installed', { version });
-      new Notice(`Sync.CMD ${version} получен с другого устройства и установлен. Заработает после перезапуска Obsidian.`, 15000);
-    },
-    onError: (e) => log.warn('self-update failed', { error: String(e) }),
-  });
 
   override async onload(): Promise<void> {
     const saved = (await this.loadData()) as Partial<PluginSettings> | null;
@@ -321,7 +301,6 @@ export default class SyncCmdPlugin extends Plugin {
           if (!this.firstSyncDone && st.lastSyncAt !== null) {
             this.firstSyncDone = true;
             void this.tickSettings();
-            void this.selfUpdate.request(); // после первого цикла: видны и чужие релизы, и то, что наш уже опубликован
           }
         },
         onConflict: ({ path, copyPath }) => this.showConflictNotice(path, copyPath),
@@ -402,7 +381,6 @@ export default class SyncCmdPlugin extends Plugin {
       new Notice(`Sync.CMD: перезапущены плагины, чтобы применить их настройки с других устройств: ${fresh.map((id) => this.settingsApp?.pluginName(id) ?? id).join(', ')}`, 6000);
     }
     if (c.intents || c.pluginCode.length > 0) void this.tickSettings();
-    if (c.release) void this.selfUpdate.request();
   }
 
   /** Переключение настройки без перезапуска движка. */

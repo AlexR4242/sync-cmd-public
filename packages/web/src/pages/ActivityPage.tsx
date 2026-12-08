@@ -18,6 +18,7 @@ function eventCategory(ev: AuditEvent): Exclude<FeedCategory, 'all'> {
     ev === 'vault_deleted' ||
     ev === 'device_paired' ||
     ev === 'pairing_created' ||
+    ev === 'device_role_changed' ||
     ev === 'device_revoked'
   )
     return 'vaults';
@@ -44,7 +45,7 @@ function eventVisual(ev: AuditEvent) {
       cls: 'bg-accent/12 text-accent border-accent/25',
     };
   }
-  if (ev === 'backup_run' || ev === 'vault_created' || ev === 'device_paired') {
+  if (ev === 'backup_run' || ev === 'vault_created' || ev === 'device_paired' || ev === 'device_role_changed') {
     return {
       icon: <Check className="size-4" />,
       cls: 'bg-success/12 text-success border-success/25',

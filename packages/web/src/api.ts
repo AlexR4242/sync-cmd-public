@@ -63,6 +63,8 @@ export const vaults = {
   patch: (id: string, body: unknown) => api<VaultInfo>('PATCH', `/v1/vaults/${id}`, body),
   remove: (id: string, name: string) => api<{ deletedChunks: number; freedBytes: number }>('DELETE', `/v1/vaults/${id}`, { name }),
   devices: (id: string) => api<DeviceInfo[]>('GET', `/v1/vaults/${id}/devices`),
+  setDeviceRole: (id: string, d: string, role: 'write' | 'read') =>
+    api<void>('PATCH', `/v1/vaults/${id}/devices/${d}`, { role }),
   revoke: (id: string, d: string) => api<void>('DELETE', `/v1/vaults/${id}/devices/${d}`),
   pairing: (id: string, role?: 'write' | 'read') => api<PairingRes>('POST', `/v1/vaults/${id}/pairing`, role ? { role } : {}),
   status: (id: string) => api<StatusRes>('GET', `/v1/vaults/${id}/status`),

@@ -222,13 +222,47 @@ export function DevicesPage({ v }: { v: VaultInfo }) {
                     </Table.Cell>
                     <Table.Cell>{d.platform}</Table.Cell>
                     <Table.Cell>
-                      <Chip
-                        size="sm"
-                        color={d.role === 'read' ? 'default' : 'accent'}
-                        variant={d.role === 'read' ? 'secondary' : 'soft'}
-                      >
-                        {d.role ?? 'write'}
-                      </Chip>
+                      {!d.revoked && isAdmin ? (
+                        <Select
+                          aria-label={wt('devices.role')}
+                          value={d.role === 'read' ? 'read' : 'write'}
+                          onChange={(k) => {
+                            if (!k) return;
+                            const next = String(k) === 'read' ? 'read' : 'write';
+                            if (next === d.role) return;
+                            void runGuarded(async () => {
+                              await vaults.setDeviceRole(v.id, d.id, next);
+                              await load();
+                            });
+                          }}
+                          className="min-w-[132px]"
+                        >
+                          <Select.Trigger>
+                            <Select.Value />
+                            <Select.Indicator />
+                          </Select.Trigger>
+                          <Select.Popover>
+                            <ListBox>
+                              <ListBox.Item id="write" textValue={wt('devices.roleWrite')}>
+                                {wt('devices.roleWrite')}
+                                <ListBox.ItemIndicator />
+                              </ListBox.Item>
+                              <ListBox.Item id="read" textValue={wt('devices.roleRead')}>
+                                {wt('devices.roleRead')}
+                                <ListBox.ItemIndicator />
+                              </ListBox.Item>
+                            </ListBox>
+                          </Select.Popover>
+                        </Select>
+                      ) : (
+                        <Chip
+                          size="sm"
+                          color={d.role === 'read' ? 'default' : 'accent'}
+                          variant={d.role === 'read' ? 'secondary' : 'soft'}
+                        >
+                          {d.role ?? 'write'}
+                        </Chip>
+                      )}
                     </Table.Cell>
                     <Table.Cell className="text-muted tabular-nums">
                       {fmtDate(d.lastSeenAt)}

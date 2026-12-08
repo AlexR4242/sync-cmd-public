@@ -520,6 +520,16 @@ export default class SyncCmdPlugin extends Plugin {
         this.runner?.markDirty(path);
         this.runner?.trigger('manual');
       },
+      restoreDir: async (path) => {
+        const fs = await this.getFs();
+        const norm = normalizePath(path);
+        await fs.mkdir(norm);
+        // Отмечаем и саму папку, и её новых родителей: иначе движок увидит их
+        // только на следующем полном сканировании.
+        const parts = norm.split('/');
+        for (let i = 1; i <= parts.length; i++) this.runner?.markDirty(parts.slice(0, i).join('/'));
+        this.runner?.trigger('manual');
+      },
     };
   }
 

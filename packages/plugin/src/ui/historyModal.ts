@@ -11,6 +11,8 @@ export interface HistoryDeps {
   deviceName: (id: string) => string;
   /** записать восстановленную версию в vault (движок подхватит как правку) */
   restore: (path: string, data: Uint8Array) => Promise<void>;
+  /** создать папку, удалённую на сервере (у папок нет содержимого для restore) */
+  restoreDir: (path: string) => Promise<void>;
 }
 
 const fmtSize = (n: number, loc?: PluginLocale): string => {

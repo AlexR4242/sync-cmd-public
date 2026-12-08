@@ -117,6 +117,10 @@ export const DeviceInfoSchema = z.object({
 });
 export type DeviceInfo = z.infer<typeof DeviceInfoSchema>;
 
+/** Смена роли уже подключённого устройства: панель может повысить read до write без переподключения. */
+export const DevicePatchReqSchema = z.object({ role: z.enum(['write', 'read']) });
+export type DevicePatchReq = z.infer<typeof DevicePatchReqSchema>;
+
 // --- state -------------------------------------------------------------------
 
 export const ChangesResSchema = z.object({ ops: z.array(OplogEntrySchema), headSeq: nonNegInt, more: z.boolean() });
@@ -387,6 +391,7 @@ export const AuditEventSchema = z.enum([
   'vault_deleted',
   'device_paired',
   'pairing_created',
+  'device_role_changed',
   'device_revoked',
   'publish_created',
   'publish_rotated',

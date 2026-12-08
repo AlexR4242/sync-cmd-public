@@ -9,7 +9,11 @@ function fakeApp(emptyFolders: string[] = []) {
     list: async () => ({ files: [], folders: [] }),
     trashLocal: async (p: string) => { calls.push(`в корзину ${p}`); },
     remove: async (p: string) => { calls.push(`удалить ${p}`); },
-    rmdir: async (p: string, recursive: boolean) => { calls.push(`удалить папку ${p}${recursive ? ' целиком' : ''}`); },
+    rmdir: async (p: string, recursive: boolean) => {
+      // Так ведёт себя Obsidian на десктопе: fs.rm без recursive бросает EISDIR.
+      if (!recursive) throw Object.assign(new Error(`Path is a directory: rm returned EISDIR (is a directory) ${p}`), { code: 'EISDIR' });
+      calls.push(`удалить папку ${p} целиком`);
+    },
   };
   return { app: { vault: { adapter, configDir: '.obsidian' } }, calls };
 }
@@ -22,7 +26,7 @@ describe('удаления, пришедшие с других устройст�
     await fs.remove('Заметки/Пустая');
     expect(calls).toEqual([
       'в корзину Заметки/a.md',
-      'удалить папку Заметки/Пустая',
+      'удалить папку Заметки/Пустая целиком',
     ]);
   });
 });

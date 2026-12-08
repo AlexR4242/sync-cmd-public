@@ -190,4 +190,28 @@ describe('commit / changes / snapshot / history', () => {
     const ok = await w.app.inject({ method: 'GET', url: `${base}/changes?since=2`, headers: dev });
     expect(ok.statusCode).toBe(200);
   });
+
+  it('папку из корзины возвращают put kind=dir с prevSeq удаления', async () => {
+    const own = await testWorld();
+    try {
+      const d = await own.pairDevice('pc');
+      const b = `/v1/vaults/${own.vaultId}`;
+      const c = (ops: CommitOp[]) => own.app.inject({ method: 'POST', url: `${b}/commit`, headers: d.headers, payload: { baseSeq: 0, ops } });
+      const dir = (prevSeq: number | null): CommitOp => ({ op: 'put', path: 'Папка', kind: 'dir', hash: null, size: 0, mtime: 1000, prevSeq });
+
+      const created = await c([dir(null)]);
+      const putSeq = created.json().results[0].seq as number;
+      const deleted = await c([{ op: 'delete', path: 'Папка', prevSeq: putSeq }]);
+      const delSeq = deleted.json().results[0].seq as number;
+
+      const restored = await c([dir(delSeq)]);
+      expect(restored.statusCode).toBe(200);
+      expect(restored.json().results[0].seq).toBeGreaterThan(delSeq);
+
+      const entries = await own.app.inject({ method: 'GET', url: `${b}/entries`, headers: own.session });
+      expect(entries.json().entries).toContainEqual(expect.objectContaining({ path: 'Папка', kind: 'dir', deleted: false }));
+    } finally {
+      await own.close();
+    }
+  });
 });

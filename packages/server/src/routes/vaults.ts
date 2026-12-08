@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   CreatePairingReqSchema,
   CreateVaultReqSchema,
+  DevicePatchReqSchema,
   PairReqSchema,
   VaultDeleteReqSchema,
   type DeviceInfo,
@@ -331,6 +332,32 @@ export const vaultRoutes: FastifyPluginAsync<{ ctx: AppContext }> = async (app, 
       userId: d.user_id ?? null,
       role: d.role === 'read' ? 'read' : 'write',
     }));
+  });
+
+  app.patch<{ Params: { v: string; d: string } }>('/v1/vaults/:v/devices/:d', { preHandler: session }, async (req, reply) => {
+    await assertVaultRole(ctx, req.user!.id, req.params.v, 'admin');
+    const body = DevicePatchReqSchema.parse(req.body);
+    const dev = await ctx.db
+      .selectFrom('devices')
+      .select(['name', 'role'])
+      .where('id', '=', req.params.d)
+      .where('vault_id', '=', req.params.v)
+      .executeTakeFirst();
+    if (!dev) throw new AppError(404, 'not-found', 'device not found');
+    if (dev.role !== body.role) {
+      await ctx.db.updateTable('devices').set({ role: body.role }).where('id', '=', req.params.d).where('vault_id', '=', req.params.v).execute();
+      // Понижение до read вступает в силу сразу: закрываем live-сессии и WS.
+      if (body.role === 'read') {
+        ctx.live.leaveAll(req.params.d);
+        ctx.sockets.kickDevice(req.params.d);
+      }
+      await recordAudit(ctx.db, ctx.now(), {
+        event: 'device_role_changed', actor: req.user!.login, ip: req.ip, vaultId: req.params.v,
+        detail: `${dev.name}: ${dev.role} -> ${body.role}`,
+      });
+    }
+    reply.code(204);
+    return null;
   });
 
   app.delete<{ Params: { v: string; d: string } }>('/v1/vaults/:v/devices/:d', { preHandler: session }, async (req, reply) => {

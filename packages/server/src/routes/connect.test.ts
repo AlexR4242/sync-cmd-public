@@ -121,4 +121,34 @@ describe('выпуск кода с устройства и одиночный /a
       await w.close();
     }
   });
+
+  it('администратор меняет роль устройства: read сразу становится write и может писать', async () => {
+    const w = await testWorld();
+    try {
+      const base = `/v1/vaults/${w.vaultId}`;
+      const pairingRead = await w.app.inject({ method: 'POST', url: `${base}/pairing`, headers: w.session, payload: { role: 'read' } });
+      const paired = await w.app.inject({ method: 'POST', url: '/v1/pair', headers: H, payload: { code: pairingRead.json().code, deviceName: 'Phone', platform: 'android' } });
+      const deviceId = paired.json().deviceId as string;
+      const readHeaders = { ...H, authorization: `Bearer ${paired.json().deviceToken as string}` };
+      const dirOp = { op: 'put', path: 'Docs', kind: 'dir', hash: null, size: 0, mtime: 1, prevSeq: null };
+
+      expect((await w.app.inject({ method: 'POST', url: `${base}/commit`, headers: readHeaders, payload: { baseSeq: 0, ops: [dirOp] } })).statusCode).toBe(403);
+      expect((await w.app.inject({ method: 'PATCH', url: `${base}/devices/${deviceId}`, headers: readHeaders, payload: { role: 'write' } })).statusCode).toBe(401);
+
+      const patch = await w.app.inject({ method: 'PATCH', url: `${base}/devices/${deviceId}`, headers: w.session, payload: { role: 'write' } });
+      expect(patch.statusCode).toBe(204);
+
+      const devices = await w.app.inject({ method: 'GET', url: `${base}/devices`, headers: w.session });
+      expect((devices.json() as { id: string; role: string }[]).find((d) => d.id === deviceId)?.role).toBe('write');
+
+      const commit = await w.app.inject({ method: 'POST', url: `${base}/commit`, headers: readHeaders, payload: { baseSeq: 0, ops: [dirOp] } });
+      expect(commit.statusCode).toBe(200);
+      expect(commit.json().results[0].seq).toBeGreaterThan(0);
+
+      const audit = await w.app.inject({ method: 'GET', url: '/v1/audit?limit=20', headers: w.session });
+      expect((audit.json().entries as { event: string; detail: string | null }[]).some((e) => e.event === 'device_role_changed' && e.detail === 'Phone: read -> write')).toBe(true);
+    } finally {
+      await w.close();
+    }
+  });
 });

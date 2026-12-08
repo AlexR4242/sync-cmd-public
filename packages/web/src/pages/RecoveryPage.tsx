@@ -51,6 +51,57 @@ async function restoreVersion(
   return ok;
 }
 
+/**
+ * Восстановление записи из корзины. У папок нет содержимого и истории блобов —
+ * их возвращаем отдельной put-операцией; файлы поднимаем из последней версии.
+ */
+async function restoreTrashEntry(
+  v: VaultInfo,
+  cipher: VaultCipher,
+  it: DecodedEntry,
+): Promise<boolean> {
+  let ok = false;
+  await runGuarded(async () => {
+    const wire = await cipher.toWire(it.path);
+    const isDir = it.entry.kind === 'dir';
+    let op: Record<string, unknown>;
+    if (isDir) {
+      op = {
+        op: 'put',
+        path: wire,
+        kind: 'dir',
+        hash: null,
+        size: 0,
+        mtime: Date.now(),
+        prevSeq: it.entry.seq,
+      };
+    } else {
+      const hist = await vaults.history(v.id, it.entry.path);
+      const last = hist.versions.find((x) => x.op !== 'delete' && x.hash);
+      if (!last) throw new Error(wt('trash.contentExpired'));
+      op = {
+        op: 'put',
+        path: wire,
+        kind: 'file',
+        hash: last.hash,
+        size: last.size,
+        mtime: Date.now(),
+        prevSeq: it.entry.seq,
+      };
+    }
+    if (cipher.e2ee) {
+      op.pathKey = await cipher.serverPathKey(it.path);
+      if (!isDir) op.text = isTextPath(it.path);
+    }
+    const r = await vaults.commit(v.id, [op]);
+    const res = r.results[0] as { status?: string };
+    if (res.status) throw new Error(wt('err.serverGeneric'));
+    toast.success(wt('history.restoredToast'));
+    ok = true;
+  });
+  return ok;
+}
+
 function HistoryPanel({ v, cipher }: { v: VaultInfo; cipher: VaultCipher }) {
   const tr = useMemo(() => makeTransfer(v, cipher), [v, cipher]);
   const [items, setItems] = useState<DecodedEntry[] | null>(null);
@@ -345,13 +396,9 @@ function TrashPanel({ v, cipher }: { v: VaultInfo; cipher: VaultCipher }) {
                 size="sm"
                 variant="primary"
                 onPress={() => {
-                  void runGuarded(async () => {
-                    const hist = await vaults.history(v.id, it.entry.path);
-                    const last = hist.versions.find((x) => x.op !== 'delete' && x.hash);
-                    if (!last) throw new Error(wt('err.serverGeneric'));
-                    await restoreVersion(v, cipher, it.path, it.entry, last);
-                    await load();
-                  });
+                  void (async () => {
+                    if (await restoreTrashEntry(v, cipher, it)) await load();
+                  })();
                 }}
               >
                 <RotateCcw className="size-3.5" />

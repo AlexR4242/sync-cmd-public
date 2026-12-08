@@ -1,13 +1,14 @@
 import { downloadBlob, isTextPath } from '@sync-cmd/engine';
 import type { EntriesRes, HistoryRes } from '@sync-cmd/protocol';
 import { Modal, Notice, Setting, type App } from 'obsidian';
-import { pt, resolvePluginLocale, type PluginLocale } from '../i18n.js';
+import { pt, type PluginLocale } from '../i18n.js';
 import type { HistoryDeps } from './historyModal.js';
 
 interface TrashItem {
   path: string;
   wire: string;
   ts: number;
+  kind: 'file' | 'dir';
 }
 
 /** Корзина (спека 8.1): поиск по удалённым файлам, предпросмотр перед восстановлением, массовое восстановление без закрытия окна. */
@@ -68,7 +69,7 @@ export class TrashModal extends Modal {
           return;
         }
         const body = res.json() as EntriesRes;
-        for (const e of body.entries) collected.push({ path: await t.cipher!.fromWire(e.path), wire: e.path, ts: e.ts });
+        for (const e of body.entries) collected.push({ path: await t.cipher!.fromWire(e.path), wire: e.path, ts: e.ts, kind: e.kind });
         if (!body.cursor) break;
         cursor = body.cursor;
       }
@@ -107,7 +108,7 @@ export class TrashModal extends Modal {
         .setName(it.path)
         .setDesc(pt(loc, 'trash.deletedAt', { time: new Date(it.ts).toLocaleString() }));
 
-      if (isTextPath(it.path)) {
+      if (it.kind === 'file' && isTextPath(it.path)) {
         s.addButton((b) => b.setButtonText(pt(loc, 'trash.btnPreview')).onClick(() => void this.previewItem(it)));
       }
       s.addButton((b) =>
@@ -154,15 +155,20 @@ export class TrashModal extends Modal {
     btnEl.disabled = true;
     btnEl.setText(pt(loc, 'trash.btnRestoring'));
     try {
-      const res = await t.rest.request({ method: 'GET', path: `/vaults/${t.vaultId}/history`, query: { path: it.wire, limit: '50' } });
-      const last = (res.json() as HistoryRes).versions.find((v) => v.op !== 'delete' && v.hash);
-      if (!last) {
-        new Notice(resolvePluginLocale(loc) === 'en' ? 'File content has already expired from history' : 'В истории нет содержимого этого файла — оно уже вычищено');
-        btnEl.disabled = false;
-        btnEl.setText(pt(loc, 'trash.btnRestore'));
-        return;
+      if (it.kind === 'dir') {
+        // У папки нет содержимого и истории блобов — просто создаём её заново.
+        await this.deps.restoreDir(it.path);
+      } else {
+        const res = await t.rest.request({ method: 'GET', path: `/vaults/${t.vaultId}/history`, query: { path: it.wire, limit: '50' } });
+        const last = (res.json() as HistoryRes).versions.find((v) => v.op !== 'delete' && v.hash);
+        if (!last) {
+          new Notice(pt(loc, 'trash.contentExpired'));
+          btnEl.disabled = false;
+          btnEl.setText(pt(loc, 'trash.btnRestore'));
+          return;
+        }
+        await this.deps.restore(it.path, await downloadBlob(t, last.hash!));
       }
-      await this.deps.restore(it.path, await downloadBlob(t, last.hash!));
       this.items = this.items.filter((x) => x.wire !== it.wire);
       new Notice(pt(loc, 'trash.restored', { path: it.path }));
       this.renderList();

@@ -99,7 +99,9 @@ export class ObsidianFs implements FileSystemPort {
     const st = await this.adapter.stat(path);
     if (st?.type === 'folder') {
       const { files, folders } = await this.adapter.list(path);
-      if (files.length === 0 && folders.length === 0) { await this.adapter.rmdir(path, false); return; }
+      // recursive=true обязателен и для пустой папки: Obsidian на десктопе реализует
+      // rmdir через fs.rm({ recursive }), а rm без recursive на каталоге падает с EISDIR.
+      if (files.length === 0 && folders.length === 0) { await this.adapter.rmdir(path, true); return; }
     }
     // В корзину vault (.trash), не безвозвратно — как «удалить» в самом Obsidian.
     try {
